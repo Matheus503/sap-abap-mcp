@@ -9,7 +9,7 @@
 - Use `cds-mcp` para projetos SAP CAP/CDS; ele não substitui ferramentas de ABAP CDS.
 - Use `mdk-mcp` para projetos SAP Mobile Development Kit.
 
-Esses servidores complementares não fornecem, por si só, fluxos tipados para Dynpro clássico, GUI Status, DDIC ou ampliações ABAP. Para esses objetos, consulte `OBJECT_CAPABILITIES.md` e descubra o endpoint ADT disponível no backend.
+Se o fluxo não estiver coberto pelas ferramentas disponíveis ou não puder ser validado com segurança, informe simplesmente que a operação precisa ser feita manualmente.
 
 Quando a pessoa usar `/init` ou iniciar uma tarefa SAP em uma conversa nova:
 
@@ -19,7 +19,7 @@ Quando a pessoa usar `/init` ou iniciar uma tarefa SAP em uma conversa nova:
 4. Depois do cadastro da senha, peça para reiniciar o cliente MCP. Em seguida chame `test_connection` com `environment` igual ao alias escolhido. Se a conexão funcionar, use esse mesmo `environment` em todas as ferramentas SAP durante a tarefa.
 5. Para adaptadores tipados, peça pacote de destino antes de gravar. Nunca escolha `$TMP` por padrão. Para pacote transportável, peça request CTS aberta (request principal, não tarefa filha). Para alterar/completar objeto existente, inspecione-o e peça o mesmo pacote encontrado no SAP.
 6. Use `list_object_capabilities` para conferir os adaptadores tipados. Reports, classes e interfaces `Z/Y` têm fluxo tipado de criação e alteração; classes também aceitam includes auxiliares.
-7. Para outros recursos, consulte `get_adt_discovery` e use `adt_request` apenas em `/sap/bc/adt/*`. Apresente ambiente, método, caminho, parâmetros, payload, objeto, pacote e request (quando houver) e obtenha autorização explícita antes de cada chamada mutável. Depois da autorização, chame sem `confirmation` para obter o fingerprint (isso não envia a requisição) e repita os mesmos argumentos com `CONFIRMAR ADT <METODO> <HASH_12>`. Confirme a resposta do SAP e verifique estado/ativação conforme o endpoint.
-8. Uma chamada ADT direta pode criar, alterar, ativar, excluir ou executar objetos e ter efeitos de negócio. Nunca a faça sem autorização explícita. O SAP ainda aplica as autorizações do usuário e os serviços habilitados no ambiente. SAP GUI, RFC, OData e serviços fora de ADT precisam de outro conector.
+7. Para operações sem adaptador tipado, só use `get_adt_discovery` e `adt_request` se o endpoint e o fluxo forem conhecidos e validados. Não adivinhe endpoint nem payload. Se não for possível confirmar o contrato ou o fluxo, diga brevemente que a operação precisa ser feita manualmente.
+8. Antes de qualquer chamada mutável, obtenha autorização explícita. Se uma ação estiver fora das ferramentas e fluxos disponíveis, informe que ela precisa ser feita manualmente.
 
 Não repita nem inclua senhas, tokens ou conteúdo de configuração local nas respostas.

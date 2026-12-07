@@ -36,7 +36,7 @@ esperar por um adaptador tipado.
 A chamada de baixo nível não adivinha o payload, não controla sozinha o fluxo
 de cada objeto e não garante compatibilidade entre releases. Quem a utiliza
 precisa consultar a descoberta e seguir o contrato do serviço, incluindo
-request, lock, ativação e verificação quando o endpoint exigir. O SAP ainda
+request, lock, ativação e verificação quando o endpoint exigir. Se o contrato ou fluxo não puder ser validado, informe que a operação precisa ser feita manualmente. O SAP ainda
 aplica as autorizações do usuário e os serviços habilitados no backend.
 
 ## Limites

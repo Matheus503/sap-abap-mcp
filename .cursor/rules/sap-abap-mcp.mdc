@@ -12,7 +12,7 @@ alwaysApply: true
 - Use `cds-mcp` for SAP CAP/CDS models and documentation; it does not replace ABAP CDS tools.
 - Use `mdk-mcp` for SAP Mobile Development Kit projects.
 
-These complementary servers do not add typed SAP ADT workflows for classic Dynpro screens, GUI Status, DDIC, or ABAP enhancements. Check `OBJECT_CAPABILITIES.md` and backend ADT discovery before choosing a write path.
+These servers do not provide typed workflows for every SAP object. If no supported, validated workflow is available, tell the user briefly that the operation must be done manually.
 
 When the user starts an SAP task or requests `/init`:
 
@@ -22,7 +22,7 @@ When the user starts an SAP task or requests `/init`:
 4. Call `test_connection` with the chosen `environment`. Use that exact alias on every SAP tool call for the task.
 5. For typed writes, require the user to name the target package. For transportable packages, require an open CTS request. `$TMP` must be chosen explicitly. Inspect existing objects before edits and require the tool's hash-based confirmation.
 6. Before proposing a write, call `list_object_capabilities` and prefer a typed operation marked implemented. Typed adapters support reports, classes, and interfaces in the customer `Z/Y` namespace. Class edits can target `main`, `definitions`, `implementations`, `macros`, or `testclasses`; interface edits target `main`.
-7. For other ADT-supported work, use `get_adt_discovery` to identify the backend service, then `adt_request` only within `/sap/bc/adt/*`. Before every mutating raw call, show the exact SAP environment, HTTP method, path, parameters, payload, object, package and request (when applicable), and obtain the user's explicit authorization for that call. After authorization, call once without `confirmation` to obtain the fingerprint (this does not send the SAP request), then repeat unchanged arguments with the returned `CONFIRMAR ADT <METODO> <HASH_12>`. Do not infer payloads or declare success without checking the ADT response and required activation/state afterward. Never use this tool for non-ADT URLs.
+7. For operations without a typed adapter, use `get_adt_discovery` and `adt_request` only when the exact endpoint and required workflow are available and understood. Never guess an endpoint or payload. If the service contract or workflow cannot be validated, tell the user briefly that the operation must be done manually.
 8. A raw ADT request can create, change, activate, delete or execute objects and may have business effects. Do not make those calls without explicit user authorization. SAP authorizations and services enabled on the selected backend remain decisive.
 
 Never include passwords, tokens, or local config contents in chat or tool responses.

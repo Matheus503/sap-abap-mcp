@@ -246,20 +246,6 @@ WRITE: / 'SAP ABAP MCP OK'.</code></pre><button class="copy" type="button">Copia
         <div class="note"><b>Request:</b> o adaptador tipado exige uma request CTS existente para pacote transportável. Informe a request principal, não uma tarefa filha. Chamadas CTS diretas podem ser feitas via ADT apenas quando o endpoint estiver publicado e o usuário autorizar a operação exata.</div>
       </section>
 
-      <section id="adt-direto">
-        <h2>Trabalhar com outros objetos pelo ADT</h2>
-        <p>Para grupos e módulos de função, DDIC, CDS/RAP, ampliações e outros tipos, o serviço ADT varia conforme o produto e a release SAP. A chamada direta permite usar esses endpoints sem esperar por uma ferramenta tipada.</p>
-        <ol class="steps">
-          <li><b>Confirme o ambiente</b> com <code>list_environments</code> e <code>test_connection</code>. Antes de gravar, confirme DEV, pacote e request CTS quando aplicável.</li>
-          <li><b>Consulte os serviços do backend</b> com <code>get_adt_discovery</code>. Use <code>search_objects</code> e <code>get_source</code> para localizar e entender o objeto quando ele já existir.</li>
-          <li><b>Prepare a operação específica</b>: método HTTP, caminho ADT, parâmetros, payload e tipo de conteúdo. Confira no catálogo ou na documentação do serviço se há etapas de lock, transporte, ativação e verificação.</li>
-          <li><b>Apresente o plano e peça autorização explícita</b> para o método e caminho exatos. Uma chamada direta pode criar, alterar, ativar, excluir ou executar objetos.</li>
-          <li><b>Depois da autorização, prepare a confirmação</b> chamando <code>adt_request</code> com os argumentos definidos e sem <code>confirmation</code>. Essa tentativa não envia a chamada ao SAP; ela retorna um fingerprint do ambiente, método, caminho, parâmetros, media types e hash do payload.</li>
-          <li><b>Repita sem alterar os argumentos</b> e informe <code>confirmation="CONFIRMAR ADT &lt;METODO&gt; &lt;HASH_12&gt;"</code> usando o fingerprint retornado. Revise a resposta SAP e consulte o estado final do objeto.</li>
-        </ol>
-        <div class="note warning"><b>Compatibilidade:</b> a ferramenta envia a chamada ADT, mas não adivinha o contrato de cada objeto nem executa automaticamente seu fluxo de ativação. O serviço publicado, a release e as autorizações SAP determinam o resultado. Endpoints fora de <code>/sap/bc/adt/*</code> exigem outro conector.</div>
-      </section>
-
       <footer class="footer">
         <p>Fonte e atualizações: <a href="https://github.com/Matheus503/sap-abap-mcp" target="_blank" rel="noreferrer">repositório SAP ABAP MCP</a>. Cada instalação usa seus próprios ambientes e credenciais locais.</p>
       </footer>
