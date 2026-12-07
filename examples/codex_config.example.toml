@@ -1,0 +1,4 @@
+[mcp_servers.sap-abap-mcp]
+command = "C:\\caminho\\sap-abap-mcp\\.venv\\Scripts\\python.exe"
+args = ["C:\\caminho\\sap-abap-mcp\\sap_adt_mcp_write.py"]
+startup_timeout_sec = 20
