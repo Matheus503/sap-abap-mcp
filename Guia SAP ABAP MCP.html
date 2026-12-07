@@ -228,17 +228,13 @@ cd "$HOME\sap-abap-mcp"
       <section id="programa">
         <h2>Criar um report ABAP de teste</h2>
         <ol class="steps">
-          <li><b>Escolha um nome novo</b> para o report, por exemplo <code>Z_MCP_SMOKE_AB</code>. Troque <code>AB</code> pelas próprias iniciais e use exatamente o mesmo nome no fonte.
-            <div class="code-wrap"><pre><code>REPORT z_mcp_smoke_ab.
-
-WRITE: / 'SAP ABAP MCP OK'.</code></pre><button class="copy" type="button">Copiar</button></div>
+          <li><b>Informe o destino primeiro:</b> alias do ambiente, pacote e, se for transportável, uma request CTS aberta. O ambiente deve ser DEV e a escrita deve estar habilitada.</li>
+          <li><b>Peça a criação em linguagem natural.</b> Por exemplo:
+            <div class="code-wrap"><pre><code>Crie um report executável de teste.</code></pre><button class="copy" type="button">Copiar</button></div>
           </li>
-          <li><b>Informe os dados do destino:</b> alias do ambiente, pacote de desenvolvimento e request CTS aberta. Confirme que o destino é DEV e que escrita está habilitada.</li>
-          <li><b>Peça para conferir se o nome já existe</b> e apresentar os dados e o fonte propostos. Revise e confirme a criação antes da chamada de escrita.</li>
-          <li><b>Solicite a criação com <code>create_abap_program</code>.</b> O MCP cria o report no pacote/request informados e solicita a ativação.</li>
-          <li><b>Confira a resposta de ativação</b> e valide o objeto no SAP ADT ou SE38. Não libere a request pelo MCP.</li>
+          <li><b>Revise e confirme.</b> O MCP propõe um nome Z/Y, verifica se o objeto já existe e apresenta o fonte e os dados de destino. Confirme a gravação.</li>
+          <li><b>Confira o resultado.</b> O MCP cria o report, solicita a ativação e verifica a versão ativa. Consulte o objeto no SAP se quiser validar também pela interface.</li>
         </ol>
-        <div class="note"><b>Request:</b> o adaptador tipado exige uma request CTS existente para pacote transportável. Informe a request principal, não uma tarefa filha. Chamadas CTS diretas podem ser feitas via ADT apenas quando o endpoint estiver publicado e o usuário autorizar a operação exata.</div>
       </section>
 
       <footer class="footer">
