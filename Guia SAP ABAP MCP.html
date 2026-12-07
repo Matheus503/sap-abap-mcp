@@ -218,10 +218,24 @@ cd "$HOME\sap-abap-mcp"
       <section id="conexao">
         <h2>Conectar ao SAP</h2>
         <ol class="steps">
-          <li><b>Abra uma conversa nova e inicie o MCP.</b> Use <code>/init</code>. Se o cliente não reconhecer esse comando, escreva: <code>Inicie uma sessão SAP usando sap-abap-mcp.</code></li>
-          <li><b>Escolha o ambiente.</b> Se já cadastrou no setup, selecione o alias. Se não, diga <code>Quero cadastrar um ambiente SAP</code> e informe alias, URL, mandante, usuário e idioma. Confirme se é DEV e se precisa de escrita.</li>
-          <li><b>Cadastre a senha, se necessário.</b> Se cadastrou o ambiente no setup, a senha já está salva. Se cadastrou pelo chat, copie o comando fornecido pelo MCP e execute no PowerShell. Digite a senha no terminal; ela não aparece e não deve ser enviada na conversa. Depois, reinicie o cliente.</li>
-          <li><b>Teste a conexão.</b> Peça <code>test_connection</code> para o alias escolhido. Antes de gravar objetos, informe o pacote e a request CTS, se o pacote for transportável.</li>
+          <li><b>Abra uma conversa nova.</b> Se o cliente aceitar <code>/init</code>, copie e envie:
+            <div class="code-wrap"><pre><code>/init</code></pre><button class="copy" type="button">Copiar</button></div>
+            <p>Se não aceitar <code>/init</code>, envie:</p>
+            <div class="code-wrap"><pre><code>Inicie uma sessão SAP usando sap-abap-mcp.</code></pre><button class="copy" type="button">Copiar</button></div>
+          </li>
+          <li><b>Se cadastrou o ambiente durante o setup:</b> escolha o alias cadastrado. A senha já está salva localmente.</li>
+          <li><b>Se ainda não cadastrou o ambiente:</b> envie:
+            <div class="code-wrap"><pre><code>Quero cadastrar um ambiente SAP.</code></pre><button class="copy" type="button">Copiar</button></div>
+            <p>Informe alias, URL, mandante, usuário e idioma. Confirme se é DEV e se deseja habilitar escrita.</p>
+            <p>Para salvar a senha, execute no PowerShell o comando fornecido pelo MCP. Exemplo: troque <code>ALIAS_DO_AMBIENTE</code> pelo alias cadastrado.</p>
+            <div class="code-wrap"><pre><code>cd "$HOME\sap-abap-mcp"
+.\.venv\Scripts\python.exe .\sap_adt_mcp_setup.py set-password --environment ALIAS_DO_AMBIENTE</code></pre><button class="copy" type="button">Copiar</button></div>
+            <p class="muted">Digite a senha no terminal; ela não aparece. Depois, reinicie o cliente MCP.</p>
+          </li>
+          <li><b>Teste a conexão.</b> Envie:
+            <div class="code-wrap"><pre><code>Teste a conexão do ambiente ALIAS_DO_AMBIENTE.</code></pre><button class="copy" type="button">Copiar</button></div>
+            <p>Troque <code>ALIAS_DO_AMBIENTE</code> pelo alias escolhido. Antes de gravar objetos, informe o pacote e, se for transportável, uma request CTS aberta.</p>
+          </li>
         </ol>
       </section>
 
