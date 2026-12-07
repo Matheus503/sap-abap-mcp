@@ -216,17 +216,12 @@ cd "$HOME\sap-abap-mcp"
       </section>
 
       <section id="conexao">
-        <h2>Configurar e testar o ambiente SAP</h2>
+        <h2>Conectar ao SAP</h2>
         <ol class="steps">
-          <li><b>Se o ambiente já foi cadastrado no setup, siga para a etapa 2.</b> Caso contrário, abra uma conversa nova, use <code>/init</code> e envie a instrução abaixo.
-            <div class="code-wrap"><pre><code>Inicie uma sessão SAP usando sap-abap-mcp.
-1. Chame list_environments e pergunte qual ambiente desejo usar. Não deduza pelo histórico.
-2. Se não houver perfil, peça alias, URL base do SAP, mandante de 3 dígitos, usuário SAP e idioma. Pergunte se é DEV e se a escrita deve ser habilitada; mantenha allow_write=false por padrão. Cadastre com save_environment.
-3. Nunca peça a senha na conversa. Se o ambiente foi cadastrado agora, mostre e explique o comando local retornado por save_environment para gravar a senha no cofre do sistema operacional.
-4. Use test_connection com o alias escolhido. Se a senha foi cadastrada agora, peça para executar o comando no terminal e reiniciar o cliente antes do teste.
-5. Antes de gravar, confirme o ambiente DEV, o pacote e, para pacote transportável, uma request CTS aberta.</code></pre><button class="copy" type="button">Copiar</button></div>
-          </li>
-          <li><b>Teste a conexão</b> com <code>test_connection</code>, usando o alias exato. Se o ambiente foi configurado durante o setup, a senha já está no cofre local. Se foi cadastrado pelo chat, execute no terminal local o comando de senha informado pelo MCP e reinicie o cliente antes do teste. Nunca envie a senha pela conversa.</li>
+          <li><b>Abra uma conversa nova e inicie o MCP.</b> Use <code>/init</code>. Se o cliente não reconhecer esse comando, escreva: <code>Inicie uma sessão SAP usando sap-abap-mcp.</code></li>
+          <li><b>Escolha o ambiente.</b> Se já cadastrou no setup, selecione o alias. Se não, diga <code>Quero cadastrar um ambiente SAP</code> e informe alias, URL, mandante, usuário e idioma. Confirme se é DEV e se precisa de escrita.</li>
+          <li><b>Cadastre a senha, se necessário.</b> Se cadastrou o ambiente no setup, a senha já está salva. Se cadastrou pelo chat, copie o comando fornecido pelo MCP e execute no PowerShell. Digite a senha no terminal; ela não aparece e não deve ser enviada na conversa. Depois, reinicie o cliente.</li>
+          <li><b>Teste a conexão.</b> Peça <code>test_connection</code> para o alias escolhido. Antes de gravar objetos, informe o pacote e a request CTS, se o pacote for transportável.</li>
         </ol>
       </section>
 
