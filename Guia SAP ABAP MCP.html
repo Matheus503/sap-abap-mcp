@@ -91,15 +91,6 @@
       min-height: 39px; padding: 7px 13px; color: var(--accent-dark); background: var(--card);
       border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); font-weight: 800; cursor: pointer;
     }
-    .intro-grid, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 13px 0; }
-    .card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); box-shadow: var(--shadow); transition: transform .18s ease, border-color .18s ease; }
-    .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); }
-    .card h3 { margin: 0 0 5px; font-size: 16px; }
-    .card p { margin: 5px 0 0; font-size: 14px; }
-    .icon {
-      display: inline-grid; place-items: center; width: 31px; height: 31px; margin-bottom: 8px;
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 10px; background: var(--soft); color: var(--accent-dark); font-weight: 900;
-    }
     section { padding-top: 24px; }
     h2 { margin: 0 0 9px; color: var(--accent-dark); font-size: 24px; line-height: 1.2; }
     h3 { margin: 20px 0 6px; font-size: 18px; line-height: 1.3; }
@@ -130,17 +121,6 @@
     }
     .steps > li::after { content: ""; position: absolute; left: 14px; top: 36px; bottom: 3px; width: 2px; background: var(--line); }
     .steps > li:last-child::after { display: none; }
-    .checklist { list-style: none; padding: 0; }
-    .checklist li { display: flex; gap: 11px; align-items: flex-start; max-width: none; margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-    .checklist input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--accent); }
-    .checklist li.done { background: var(--soft); }
-    .checklist li.done b { text-decoration: line-through; text-decoration-color: var(--accent); }
-    .table-wrap { overflow-x: auto; margin: 11px 0; border: 1px solid var(--line); border-radius: 11px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { background: var(--side); color: var(--accent-dark); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; }
-    tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 28%, transparent); }
-    tr:last-child td { border-bottom: 0; }
     .footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
     .client-links { display: flex; flex-wrap: wrap; gap: 9px; margin: 15px 0 20px; }
     .client-link { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--accent-dark); text-decoration: none; font-size: 14px; font-weight: 800; box-shadow: var(--shadow); transition: transform .18s ease, border-color .18s ease, background .18s ease; }
@@ -197,12 +177,10 @@
       <div><b>SAP ABAP MCP</b><small>Guia de ativação</small></div>
     </div>
     <div class="nav-title">Etapas</div>
-    <a class="nav-link active" href="#inicio"><span class="dot"></span>Visão geral</a>
-    <a class="nav-link" href="#instalacao"><span class="dot"></span>Instalação</a>
+    <a class="nav-link active" href="#instalacao"><span class="dot"></span>Instalação</a>
     <a class="nav-link" href="#registro"><span class="dot"></span>Finalizar setup</a>
     <a class="nav-link" href="#conexao"><span class="dot"></span>Ambiente SAP</a>
     <a class="nav-link" href="#programa"><span class="dot"></span>Report de teste</a>
-    <a class="nav-link" href="#ajuda"><span class="dot"></span>Ajuda</a>
     <div class="side-note">Repositório do conector: <code>sap-abap-mcp</code>. Cada configuração e credencial SAP permanece local.</div>
   </aside>
 
@@ -212,46 +190,20 @@
         <span class="eyebrow">Guia de configuração</span>
         <h1>Ative o MCP e comece a programar em ABAP</h1>
         <p>Instale os servidores MCP, conecte um cliente compatível a um sistema SAP via ADT e crie um report de teste em DEV.</p>
-        <div class="hero-meta"><span>Qualquer cliente compatível com MCP</span><span>Windows · macOS · Linux</span><span>Python 3.11+ · Node.js 24.11.1+</span></div>
       </div>
     </header>
 
     <div class="content">
       <div class="toolbar"><button class="theme" id="theme-toggle" type="button" aria-label="Alternar tema">Alternar tema</button></div>
 
-      <section id="inicio">
-        <h2>Antes de começar</h2>
-        <p>O conector ABAP funciona localmente e conecta a sistemas SAP com ADT habilitado e acessível pela rede. Para usar o conjunto completo, o cliente precisa aceitar servidores locais por <code>stdio</code> e servidores HTTP remotos. O formato e o local do registro variam entre clientes.</p>
-        <div class="intro-grid">
-          <article class="card"><span class="icon">01</span><h3>Ferramentas locais</h3><p>Git, Python 3.11, Node.js 24.11.1 ou superior e um cliente que suporte MCP por <code>stdio</code> e HTTP.</p></article>
-          <article class="card"><span class="icon">02</span><h3>Acesso SAP</h3><p>Conectividade ou VPN, endpoint ADT disponível e um usuário SAP autorizado no ambiente desejado.</p></article>
-          <article class="card"><span class="icon">03</span><h3>Para gravar objetos</h3><p>Use um ambiente DEV autorizado, um pacote de desenvolvimento e uma request CTS aberta para pacote transportável.</p></article>
-        </div>
-        <div class="note"><b>Desenvolvimento ABAP:</b> o MCP consulta os serviços ADT disponíveis no ambiente e usa o fluxo adequado para o tipo de objeto. Para criar ou alterar objetos, habilite a escrita em um perfil DEV autorizado.</div>
-      </section>
-
       <section id="instalacao">
-        <h2>Instalar e registrar os MCPs</h2>
-        <p>O setup faz a instalação e o registro automaticamente. Siga estes passos, sem configurar o cliente manualmente.</p>
-        <ol class="steps">
-          <li><b>Baixe o projeto para a pasta do usuário.</b> Abra o PowerShell no Windows ou o Terminal no macOS/Linux.
-            <h3>Windows · PowerShell</h3>
-            <div class="code-wrap"><pre><code>cd $HOME
+        <h2>Instalação no Windows</h2>
+        <p>Abra o PowerShell e execute:</p>
+        <div class="code-wrap"><pre><code>cd $HOME
 git clone https://github.com/Matheus503/sap-abap-mcp.git "$HOME\sap-abap-mcp"
-cd "$HOME\sap-abap-mcp"</code></pre><button class="copy" type="button">Copiar</button></div>
-            <h3>macOS ou Linux</h3>
-            <div class="code-wrap"><pre><code>cd "$HOME"
-git clone https://github.com/Matheus503/sap-abap-mcp.git "$HOME/sap-abap-mcp"
-cd "$HOME/sap-abap-mcp"</code></pre><button class="copy" type="button">Copiar</button></div>
-          </li>
-          <li><b>Execute o setup automático</b> na pasta do projeto.
-            <h3>Windows · PowerShell</h3>
-            <div class="code-wrap"><pre><code>.\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
-            <h3>macOS ou Linux</h3>
-            <div class="code-wrap"><pre><code>bash setup.sh</code></pre><button class="copy" type="button">Copiar</button></div>
-            <p>O setup verifica os requisitos, cria <code>.venv</code>, instala as dependências, pede para escolher Codex, Claude Code, Claude Desktop ou Cursor e registra os sete MCPs. Ao final, também oferece cadastrar um ambiente SAP.</p>
-          </li>
-        </ol>
+cd "$HOME\sap-abap-mcp"
+.\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p>Escolha o cliente no menu. O setup registra os MCPs e oferece cadastrar um ambiente SAP.</p>
       </section>
 
       <section id="registro">
@@ -308,28 +260,6 @@ WRITE: / 'SAP ABAP MCP OK'.</code></pre><button class="copy" type="button">Copia
         <div class="note warning"><b>Compatibilidade:</b> a ferramenta envia a chamada ADT, mas não adivinha o contrato de cada objeto nem executa automaticamente seu fluxo de ativação. O serviço publicado, a release e as autorizações SAP determinam o resultado. Endpoints fora de <code>/sap/bc/adt/*</code> exigem outro conector.</div>
       </section>
 
-      <section id="ajuda">
-        <h2>Checklist e solução de problemas</h2>
-        <ul class="checklist">
-          <li><input type="checkbox" id="check-repo"><label for="check-repo"><b>Repositório clonado e requisitos instalados</b><small>Python 3.11+, Node.js 24.11.1+, npx e .venv disponíveis.</small></label></li>
-          <li><input type="checkbox" id="check-server"><label for="check-server"><b>Os sete MCPs foram registrados e o cliente reiniciado</b><small>Os pacotes npm foram carregados pelo npx na primeira inicialização.</small></label></li>
-          <li><input type="checkbox" id="check-profile"><label for="check-profile"><b>Ambiente e senha configurados localmente</b><small>O alias selecionado corresponde ao sistema desejado.</small></label></li>
-          <li><input type="checkbox" id="check-connection"><label for="check-connection"><b>test_connection retornou sucesso</b><small>URL e mandante conferidos antes de qualquer gravação.</small></label></li>
-          <li><input type="checkbox" id="check-report"><label for="check-report"><b>Report de teste criado e ativado</b><small>DEV, pacote e request CTS revisados.</small></label></li>
-        </ul>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Sintoma</th><th>O que conferir</th></tr></thead>
-          <tbody>
-            <tr><td>Algum MCP não aparece</td><td>Registro no cliente, caminhos locais, suporte a HTTP e stdio, Node.js/npx, acesso ao npm e reinício completo do aplicativo.</td></tr>
-            <tr><td>npx não inicia um servidor</td><td>Confirme Node.js 24.11.1 ou superior e acesso à internet. Na primeira inicialização, o npx precisa baixar o pacote correspondente.</td></tr>
-            <tr><td>Falha de conexão</td><td>VPN/rede, URL base, mandante, endpoint ADT e certificado CA corporativo, se aplicável.</td></tr>
-            <tr><td>HTTP 401</td><td>Usuário e senha do alias selecionado. Atualize a senha pelo comando local <code>set-password</code>.</td></tr>
-            <tr><td>Escrita bloqueada</td><td>Confirme que o perfil selecionado é DEV autorizado e está com <code>allow_write=true</code>.</td></tr>
-            <tr><td>Criação recusada</td><td>Confira nome Z/Y, pacote, request CTS aberta e se o objeto já existe.</td></tr>
-          </tbody>
-        </table></div>
-      </section>
-
       <footer class="footer">
         <p>Fonte e atualizações: <a href="https://github.com/Matheus503/sap-abap-mcp" target="_blank" rel="noreferrer">repositório SAP ABAP MCP</a>. Cada instalação usa seus próprios ambientes e credenciais locais.</p>
       </footer>
@@ -377,16 +307,6 @@ WRITE: / 'SAP ABAP MCP OK'.</code></pre><button class="copy" type="button">Copia
       });
       dialog.addEventListener("click", function (event) {
         if (event.target === dialog) dialog.close();
-      });
-    });
-
-    document.querySelectorAll(".checklist input").forEach(function (input) {
-      var key = "sap-abap-mcp-" + input.id;
-      try { input.checked = localStorage.getItem(key) === "true"; } catch (e) {}
-      input.closest("li").classList.toggle("done", input.checked);
-      input.addEventListener("change", function () {
-        input.closest("li").classList.toggle("done", input.checked);
-        try { localStorage.setItem(key, String(input.checked)); } catch (e) {}
       });
     });
 
