@@ -14,7 +14,7 @@ Conector local para desenvolvimento ABAP via ADT, compartilhável entre Codex, C
 
 ## Instalação rápida
 
-Cada colega precisa clonar este repositório privado e ter Python 3.11 ou superior, acesso de rede ao SAP e um usuário SAP próprio.
+Cada colega pode clonar este repositório público e precisa ter Python 3.11 ou superior, acesso de rede ao SAP e um usuário SAP próprio.
 
 ### Windows PowerShell
 
