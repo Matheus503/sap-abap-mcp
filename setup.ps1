@@ -3,6 +3,18 @@ $ErrorActionPreference = "Stop"
 $projectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $projectDir
 
+$nodeCommand = Get-Command node -ErrorAction SilentlyContinue
+$npxCommand = Get-Command npx -ErrorAction SilentlyContinue
+if (-not $nodeCommand -or -not $npxCommand) {
+    throw "Node.js/npx não foi encontrado. Instale Node.js 24.11.1 ou superior em https://nodejs.org/en/download/, abra um PowerShell novo e execute setup.ps1 novamente."
+}
+$nodeVersionText = (& $nodeCommand.Source --version).Trim().TrimStart("v")
+if ($LASTEXITCODE -ne 0) { throw "Não foi possível iniciar Node.js." }
+try { $nodeVersion = [version]$nodeVersionText } catch { throw "Versão inesperada do Node.js: $nodeVersionText" }
+if ($nodeVersion -lt [version]"24.11.1") {
+    throw "Encontrado Node.js $nodeVersionText; este conjunto de MCPs precisa de Node.js 24.11.1 ou superior. Atualize em https://nodejs.org/en/download/."
+}
+
 $pyLauncher = Get-Command py -ErrorAction SilentlyContinue
 if ($pyLauncher) {
     $bootstrap = "py"
@@ -10,7 +22,7 @@ if ($pyLauncher) {
 } else {
     $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
     if (-not $pythonCommand) {
-        throw "Python 3.11+ não foi encontrado. Instale-o e execute setup.ps1 novamente."
+        throw "Python 3.11+ não foi encontrado. Instale-o em https://www.python.org/downloads/ e execute setup.ps1 novamente."
     }
     $bootstrap = $pythonCommand.Source
     $bootstrapArgs = @()
@@ -19,7 +31,7 @@ if ($pyLauncher) {
 $versionText = & $bootstrap @bootstrapArgs -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
 if ($LASTEXITCODE -ne 0) { throw "Não foi possível iniciar Python." }
 $version = [version]$versionText
-if ($version -lt [version]"3.11") { throw "Encontrado Python $versionText; este pacote precisa de Python 3.11 ou superior." }
+if ($version -lt [version]"3.11") { throw "Encontrado Python $versionText; este pacote precisa de Python 3.11 ou superior. Atualize em https://www.python.org/downloads/." }
 
 $venvDir = Join-Path $projectDir ".venv"
 $venvPython = Join-Path $venvDir "Scripts\python.exe"
@@ -33,7 +45,7 @@ if ($LASTEXITCODE -ne 0) { throw "Falha ao atualizar pip." }
 if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar dependências." }
 
 Write-Host ""
-Write-Host "Escolha o cliente MCP para registrar:"
+Write-Host "Escolha o cliente para registrar o conjunto de servidores MCP:"
 Write-Host "1 - Codex"
 Write-Host "2 - Claude Code"
 Write-Host "3 - Claude Desktop"

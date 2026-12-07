@@ -4,17 +4,36 @@ Conector local para desenvolvimento ABAP via ADT, compartilhável entre Codex, C
 
 ## Escopo atual
 
-- Acessa sistemas ABAP com o endpoint HTTP ADT habilitado e alcançável pela rede/VPN do desenvolvedor.
+- A matriz detalhada esta em [OBJECT_CAPABILITIES.md](OBJECT_CAPABILITIES.md) e pode ser consultada no MCP pela ferramenta **list_object_capabilities**.
+- Acessa sistemas ABAP com o endpoint HTTP ADT habilitado e alcançável pela rede/VPN. A autenticação atual usa usuário e senha SAP via HTTP Basic, armazenados no cofre local.
 - Pesquisa objetos, lê fontes e lista pacotes.
-- Pode criar, completar e alterar reports `Z/Y`. Escrita é desabilitada por perfil por padrão; habilite somente em DEV autorizado.
-- Escrita em pacote transportável exige pacote e request CTS existente. `$TMP` só é usado quando escolhido explicitamente. O MCP não cria nem libera requests.
-- Não cria classes, objetos DDIC, alterações diretas em tabelas ou outros tipos de objeto.
+- Pode criar, completar e alterar reports `Z/Y`, classes e interfaces `Z/Y`. Para classes, também pode alterar os includes `definitions`, `implementations`, `macros` e `testclasses`. Escrita é desabilitada por perfil por padrão; habilite somente em DEV autorizado.
+- Escrita em pacote transportável exige pacote e request CTS existente nos adaptadores tipados. `$TMP` só é usado quando escolhido explicitamente.
+- `adt_request` permite chamar endpoints ADT publicados pelo SAP selecionado para outros tipos, como funções, DDIC, CDS/RAP e ampliações. Esses fluxos usam o contrato específico do backend e ainda não têm adaptadores tipados.
+- O acesso geral fica em `/sap/bc/adt/*`. SAP GUI, RFC, OData e serviços fora de ADT precisam de outro conector.
 
-“Qualquer SAP” significa qualquer sistema ABAP compatível com ADT ao qual a pessoa tenha conectividade e autorização. Sistemas sem ADT HTTP, SAP Business One e integrações RFC/OData exigem adaptadores diferentes.
+Os adaptadores tipados cobrem os fluxos mais comuns; `adt_request` dá acesso aos demais serviços ADT publicados pelo sistema. A matriz distingue os fluxos automatizados do acesso de baixo nível.
+
+O alcance depende dos serviços ADT e da autenticação habilitados no ambiente. OAuth2, SSO/SAML, Kerberos/SPNEGO e certificado de cliente como identidade ainda precisam de adaptadores de autenticação. Sistemas sem ADT HTTP, SAP Business One e integrações RFC/OData exigem conectores diferentes.
+
+## MCPs complementares registrados pelo setup
+
+Além do `sap-abap-mcp`, o setup registra seis servidores de apoio:
+
+| Servidor | Uso principal |
+| --- | --- |
+| `abap-docs` | Pesquisa documentação ABAP no [servidor HTTP](https://mcp-abap.marianzeis.de/mcp). |
+| `ui5-mcp-server` ([`@ui5/mcp-server@0.3.3`](https://www.npmjs.com/package/@ui5/mcp-server)) | Criação e validação de projetos SAPUI5/OpenUI5, diretrizes e referências de API. |
+| `fiori-mcp` ([`@sap-ux/fiori-mcp-server@1.18.1`](https://www.npmjs.com/package/@sap-ux/fiori-mcp-server)) | Criação e modificação de aplicações SAP Fiori e tarefas relacionadas a metadados OData. |
+| `cds-mcp` ([`@cap-js/mcp-server@0.1.0`](https://www.npmjs.com/package/@cap-js/mcp-server)) | Documentação e pesquisa de modelos em projetos SAP CAP/CDS; não é um adaptador de ABAP CDS. |
+| `ui5-webcomponents-mcp` ([`@ui5/webcomponents-mcp-server@0.1.2`](https://www.npmjs.com/package/@ui5/webcomponents-mcp-server)) | Consulta de documentação e APIs de SAP UI5 Web Components. |
+| `mdk-mcp` ([`@sap/mdk-mcp-server@0.4.4`](https://www.npmjs.com/package/@sap/mdk-mcp-server)) | Documentação e ferramentas para projetos SAP Mobile Development Kit (MDK). |
+
+Esses servidores ampliam o apoio a documentação e desenvolvimento de aplicações. Eles não substituem o conector ADT e não adicionam, por si só, fluxos tipados de criação para telas clássicas Dynpro, GUI Status, DDIC ou ampliações ABAP.
 
 ## Instalação rápida
 
-Cada colega pode clonar este repositório público e precisa ter Python 3.11 ou superior, acesso de rede ao SAP e um usuário SAP próprio.
+Cada instalação precisa de Python 3.11 ou superior, Node.js 24.11.1 ou superior, acesso ao npm/npx e um cliente MCP que suporte `stdio` e HTTP remoto. Para conectar ao SAP, também é necessária rede/VPN e um usuário SAP próprio. O Node.js é necessário para os servidores complementares, em especial o MDK MCP.
 
 ### Windows PowerShell
 
@@ -28,7 +47,7 @@ Cada colega pode clonar este repositório público e precisa ter Python 3.11 ou 
 bash setup.sh
 ```
 
-O instalador cria `.venv`, instala as dependências e registra um único servidor MCP no Codex, Claude Code, Claude Desktop ou Cursor. Ele pode cadastrar o primeiro ambiente durante a instalação ou deixar isso para a primeira conversa.
+O instalador cria `.venv`, instala as dependências Python e registra os sete servidores no Codex, Claude Code, Claude Desktop ou Cursor, preservando outras configurações MCP existentes. Os pacotes npm ficam fixados em versões e são baixados pelo `npx` na primeira inicialização; é necessária conexão com a internet nesse primeiro uso. O setup pode cadastrar o primeiro ambiente SAP ou deixar isso para a primeira conversa.
 
 Reinicie o cliente depois do setup. Abra este repositório no cliente de desenvolvimento e inicie uma sessão SAP. Codex, Claude Code e Cursor recebem as instruções do projeto pelos arquivos `AGENTS.md`, `CLAUDE.md` e `.cursor/rules/`. `/init` não é um comando MCP universal; em Claude Desktop, use o texto de [examples/init-instruction.md](examples/init-instruction.md) nas instruções do projeto ou comece a conversa pedindo para iniciar uma sessão SAP.
 
@@ -62,13 +81,15 @@ Os perfis ficam no diretório de configuração pessoal do sistema operacional. 
 
 ## Escrita em DEV
 
-Na configuração local do perfil, `allow_write` começa como `false`. Habilite escrita somente para um perfil DEV autorizado. Isso libera as ferramentas atuais para reports `Z/Y`; não amplia o escopo de tipos de objeto suportados nem as autorizações da conta SAP.
+Na configuração local do perfil, `allow_write` começa como `false`. Habilite escrita somente para um perfil DEV autorizado. Isso libera os adaptadores tipados para reports, classes e interfaces `Z/Y` e as chamadas mutáveis da ferramenta `adt_request`. As autorizações do usuário SAP e os serviços publicados pelo backend continuam determinando o que pode ser feito.
 
-Antes de criar, a pessoa informa explicitamente o pacote e, se for transportável, a request CTS aberta. Para editar ou completar um report existente, o MCP inspeciona o objeto e exige o pacote atual, a request quando aplicável e confirmação vinculada ao fonte proposto. Não libere a request pelo MCP.
+Antes de criar, a pessoa informa explicitamente o pacote e, se for transportável, a request CTS aberta. Para editar ou completar um objeto existente pelos adaptadores tipados, o MCP inspeciona o fonte e exige o pacote atual, a request quando aplicável e confirmação vinculada ao fonte proposto.
+
+Para usar `adt_request`, consulte `get_adt_discovery` e confirme o ambiente e o endpoint. Mostre ao usuário método, caminho, parâmetros, tipo de conteúdo e efeito esperado e obtenha autorização explícita. Depois, chame sem `confirmation` para receber o fingerprint — essa tentativa não envia a requisição — e repita os mesmos argumentos com `confirmation="CONFIRMAR ADT <METODO> <HASH_12>"`. O fingerprint vincula destino, método, caminho, parâmetros, media types e hash do corpo. Siga o payload ADT e o fluxo de lock, ativação, request e verificação do tipo de objeto; uma chamada direta pode criar, alterar, ativar, excluir ou executar objetos. A ferramenta não cria nem libera requests por um fluxo tipado, mas o endpoint CTS ADT pode ser chamado se estiver disponível e autorizado.
 
 ## Configuração dos clientes
 
-O instalador registra o processo local e usa a mesma pasta clonada. Se preferir configurar manualmente, adapte os exemplos em [examples](examples/). Os clientes têm formatos diferentes; por exemplo, Codex usa sua configuração MCP própria e Cursor usa `mcp.json`.
+O instalador registra o processo local e os servidores complementares, usando a mesma pasta clonada para `sap-abap-mcp`. Se preferir configurar manualmente, adapte os exemplos em [examples](examples/). Os exemplos de comando e caminho usam Windows; em macOS/Linux, troque `cmd /c npx ...` por `npx` com os mesmos argumentos. Os clientes têm formatos diferentes; por exemplo, Codex usa sua configuração MCP própria e Cursor usa `mcp.json`.
 
 `/init` não é parte do protocolo MCP e cada cliente decide se oferece esse comando. Os arquivos de instrução incluídos neste repositório mantêm o mesmo fluxo de seleção nos clientes que leem instruções de projeto.
 

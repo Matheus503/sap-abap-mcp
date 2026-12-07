@@ -41,6 +41,7 @@ from urllib.parse import quote
 
 import requests
 import sap_adt_profiles as profiles
+from sap_adt_capabilities import list_object_capabilities
 
 KEYRING_SERVICE = "sap-adt-mcp"
 NS_ADTCORE = "http://www.sap.com/adt/core"
@@ -281,6 +282,12 @@ def test_connection(environment: str | None = None) -> str:
     return f"OK: [{c.profile_id}] conectado em {c.base} (mandante {c.sap_client or 'default'})."
 
 
+def get_adt_discovery(environment: str | None = None) -> str:
+    """Retorna o catalogo de servicos ADT publicado pelo ambiente selecionado."""
+    xml = client(environment).get("/sap/bc/adt/discovery", accept="application/atomsvc+xml")
+    return _truncate(xml)
+
+
 def search_objects(query: str, object_type: str | None = None, max_results: int = 50,
                    environment: str | None = None) -> str:
     """Busca objetos no repositorio ABAP. 'query' aceita curinga (ex.: ZCL_SD*).
@@ -411,8 +418,8 @@ def _serve() -> None:
     except Exception:
         ro = None
     mcp = _Server("sap-adt-readonly")
-    for fn in (list_environments, test_connection, search_objects, get_source,
-               get_source_by_uri, list_package):
+    for fn in (list_environments, test_connection, get_adt_discovery, search_objects, get_source,
+               get_source_by_uri, list_package, list_object_capabilities):
         fn = _safe(fn)
         mcp.tool(annotations=ro)(fn) if ro else mcp.tool()(fn)
     if ro:

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0b0910">
+  <meta name="description" content="Guia de instalação e configuração do SAP ABAP MCP, do ambiente SAP ao primeiro programa de teste.">
+  <title>Guia de ativação | SAP ABAP MCP</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: light-dark(#f8f6fc, #0b0910);
+      --ink: light-dark(#241d2c, #f4eff9);
+      --muted: light-dark(#71677d, #aaa0b7);
+      --accent: #8c43ff;
+      --accent-dark: light-dark(#6124a8, #d7b8ff);
+      --side: light-dark(#f1ecf8, #11101a);
+      --line: light-dark(#e2d9ed, #30283b);
+      --card: light-dark(#fff, #17131e);
+      --code: light-dark(#f1edf7, #0e0b13);
+      --soft: light-dark(#eee5f8, #24182f);
+      --warning: light-dark(#fff6e7, #342718);
+      --shadow: light-dark(0 16px 44px #32145a12, 0 18px 56px #0006);
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { border: 3px solid var(--bg); border-radius: 99px; background: color-mix(in srgb, var(--accent) 55%, var(--muted)); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 34%),
+        var(--bg);
+      color: var(--ink);
+      font: 16px/1.62 "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+    a { color: var(--accent-dark); }
+    .layout { display: grid; grid-template-columns: 278px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      padding: 22px 15px; background: color-mix(in srgb, var(--side) 94%, transparent); border-right: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 22px; }
+    .logo {
+      width: 46px; height: 46px; display: grid; place-items: center; flex: none;
+      border: 1px solid #ffffff35; border-radius: 15px;
+      background: linear-gradient(145deg, #c28aff 0%, #8c43ff 48%, #5722a7 100%);
+      color: white; font-weight: 900; font-size: 14px; letter-spacing: -.04em;
+      box-shadow: 0 8px 24px #8c43ff45, inset 0 1px 0 #ffffff55;
+    }
+    .brand b { display: block; font-size: 16px; line-height: 1.2; }
+    .brand small { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .nav-title { margin: 8px 10px; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
+    .nav-link {
+      display: flex; align-items: center; gap: 11px; min-height: 45px; padding: 9px 11px;
+      border: 1px solid transparent; border-radius: 11px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 700;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .nav-link:hover { background: var(--soft); border-color: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-dark); }
+    .nav-link.active { background: linear-gradient(110deg, #752ee2, #9a52ff); color: #fff; box-shadow: 0 7px 22px #7f39dd36; }
+    .nav-link .dot { width: 9px; height: 9px; flex: none; border: 2px solid currentColor; border-radius: 50%; }
+    .side-note { margin: 22px 7px 0; padding: 13px 10px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .side-note code { color: var(--ink); }
+    main { min-width: 0; padding-bottom: 54px; }
+    .hero {
+      position: relative; overflow: hidden;
+      padding: clamp(38px, 6vw, 72px) max(4vw, 20px);
+      background:
+        radial-gradient(circle at 82% 18%, #c48aff45, transparent 23%),
+        radial-gradient(circle at 96% 100%, #6e36c84d, transparent 31%),
+        linear-gradient(122deg, #100b19 0%, #211132 42%, #421b71 76%, #6728a7 100%);
+      color: #fff;
+    }
+    .hero::after { content: ""; position: absolute; width: 380px; height: 380px; right: -110px; top: -230px; border: 1px solid #ead8ff2a; border-radius: 50%; box-shadow: 0 0 0 34px #ead8ff0b, 0 0 0 70px #ead8ff08; pointer-events: none; }
+    .hero-inner, .content { position: relative; width: min(100%, 1020px); margin: 0 auto; }
+    .eyebrow { display: inline-block; margin-bottom: 7px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; opacity: .9; }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(31px, 5vw, 48px); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+    .hero p { max-width: 70ch; margin: 13px 0 0; font-size: 17px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 19px; }
+    .hero-meta span { padding: 5px 11px; border: 1px solid #e8d5ff55; border-radius: 99px; background: #ffffff0b; backdrop-filter: blur(8px); font-size: 12px; font-weight: 800; }
+    .content { padding: 22px max(4vw, 20px) 0; }
+    .toolbar { display: flex; justify-content: flex-end; margin: 0 0 14px; }
+    button { font: inherit; }
+    .theme {
+      min-height: 39px; padding: 7px 13px; color: var(--accent-dark); background: var(--card);
+      border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); font-weight: 800; cursor: pointer;
+    }
+    .intro-grid, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 13px 0; }
+    .card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); box-shadow: var(--shadow); transition: transform .18s ease, border-color .18s ease; }
+    .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); }
+    .card h3 { margin: 0 0 5px; font-size: 16px; }
+    .card p { margin: 5px 0 0; font-size: 14px; }
+    .icon {
+      display: inline-grid; place-items: center; width: 31px; height: 31px; margin-bottom: 8px;
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 10px; background: var(--soft); color: var(--accent-dark); font-weight: 900;
+    }
+    section { padding-top: 24px; }
+    h2 { margin: 0 0 9px; color: var(--accent-dark); font-size: 24px; line-height: 1.2; }
+    h3 { margin: 20px 0 6px; font-size: 18px; line-height: 1.3; }
+    p, li { max-width: 76ch; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .note { margin: 13px 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 13px; background: var(--soft); box-shadow: var(--shadow); }
+    .note.warning { border-color: color-mix(in srgb, #c79625 40%, transparent); background: var(--warning); }
+    .code-wrap { position: relative; margin: 11px 0 15px; }
+    pre {
+      overflow: auto; margin: 0; padding: 15px 92px 15px 15px; border: 1px solid var(--line);
+      border-left: 4px solid var(--accent); border-radius: 11px; background: var(--code);
+      color: var(--ink); font: 13px/1.65 Consolas, "Cascadia Code", "SFMono-Regular", monospace;
+      tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    code { font: .92em Consolas, "Cascadia Code", monospace; overflow-wrap: anywhere; }
+    p code, li code, td code { padding: 1px 5px; border-radius: 4px; background: var(--code); }
+    .copy {
+      position: absolute; top: 8px; right: 8px; min-height: 32px; padding: 5px 10px;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+      color: var(--accent-dark); font-size: 12px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 14px #0002;
+    }
+    .steps { list-style: none; padding: 0; counter-reset: step; }
+    .steps > li { position: relative; max-width: none; margin: 0; padding: 0 0 21px 47px; counter-increment: step; }
+    .steps > li::before {
+      content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center;
+      width: 31px; height: 31px; border: 1px solid #ffffff30; border-radius: 50%; background: linear-gradient(145deg, #a95eff, #6828c1); color: white; font-weight: 900; box-shadow: 0 5px 16px #8c43ff30;
+    }
+    .steps > li::after { content: ""; position: absolute; left: 14px; top: 36px; bottom: 3px; width: 2px; background: var(--line); }
+    .steps > li:last-child::after { display: none; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { display: flex; gap: 11px; align-items: flex-start; max-width: none; margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+    .checklist input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--accent); }
+    .checklist li.done { background: var(--soft); }
+    .checklist li.done b { text-decoration: line-through; text-decoration-color: var(--accent); }
+    .table-wrap { overflow-x: auto; margin: 11px 0; border: 1px solid var(--line); border-radius: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--side); color: var(--accent-dark); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; }
+    tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 28%, transparent); }
+    tr:last-child td { border-bottom: 0; }
+    .footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .client-links { display: flex; flex-wrap: wrap; gap: 9px; margin: 15px 0 20px; }
+    .client-link { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--accent-dark); text-decoration: none; font-size: 14px; font-weight: 800; box-shadow: var(--shadow); transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+    .client-link:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--soft); }
+    .guide-dialog { width: min(720px, calc(100vw - 24px)); max-height: min(84vh, 850px); padding: 0; overflow: auto; border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line)); border-radius: 18px; background: var(--bg); color: var(--ink); box-shadow: 0 24px 80px #0008; }
+    .guide-dialog::backdrop { background: #07110bb3; backdrop-filter: blur(3px); }
+    .dialog-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid var(--line); background: var(--side); }
+    .dialog-head h3 { margin: 0; color: var(--accent-dark); font-size: 19px; }
+    .dialog-close { min-height: 36px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-weight: 800; cursor: pointer; }
+    .dialog-content { padding: 18px; }
+    .dialog-content h4 { margin: 18px 0 5px; font-size: 15px; }
+    .dialog-content h4:first-child { margin-top: 0; }
+    .dialog-content ol, .dialog-content ul { padding-left: 21px; }
+    .dialog-content li { margin: 5px 0; }
+    .doc-link { display: inline-block; margin: 5px 0 0; font-weight: 800; }
+    .manual-config { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .manual-config summary { padding: 13px 15px; color: var(--accent-dark); font-weight: 900; cursor: pointer; }
+    .manual-config[open] { padding: 0 14px 10px; }
+    .manual-config[open] summary { margin: 0 -14px 10px; border-bottom: 1px solid var(--line); }
+    :focus-visible { outline: 3px solid #b98aff; outline-offset: 3px; }
+    ::selection { background: #9a52ff55; }
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { position: sticky; z-index: 5; display: flex; align-items: center; gap: 5px; width: 100%; height: auto; padding: 8px 10px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand, .nav-title, .side-note { display: none; }
+      .nav-link { flex: none; min-height: 40px; padding: 8px 10px; white-space: nowrap; font-size: 13px; }
+    }
+    @media (max-width: 540px) {
+      body { font-size: 15px; }
+      .hero p { font-size: 15px; }
+      h2 { font-size: 21px; }
+      pre { padding-right: 15px; padding-top: 48px; font-size: 12px; }
+      .copy { top: 7px; }
+      th, td { padding: 8px 7px; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      body { background: #fff; color: #111; }
+      .layout { display: block; }
+      .sidebar, .toolbar, .copy { display: none !important; }
+      .hero { padding: 22px 0; background: #fff; color: #111; border-bottom: 3px solid #8c43ff; }
+      .hero p { color: #333; }
+      .content { width: 100%; padding: 12px 0; }
+      section { break-inside: avoid; }
+      pre { white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Navegação do guia">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">ABAP</div>
+      <div><b>SAP ABAP MCP</b><small>Guia de ativação</small></div>
+    </div>
+    <div class="nav-title">Etapas</div>
+    <a class="nav-link active" href="#inicio"><span class="dot"></span>Visão geral</a>
+    <a class="nav-link" href="#instalacao"><span class="dot"></span>Instalação</a>
+    <a class="nav-link" href="#registro"><span class="dot"></span>Finalizar setup</a>
+    <a class="nav-link" href="#conexao"><span class="dot"></span>Ambiente SAP</a>
+    <a class="nav-link" href="#programa"><span class="dot"></span>Report de teste</a>
+    <a class="nav-link" href="#ajuda"><span class="dot"></span>Ajuda</a>
+    <div class="side-note">Repositório do conector: <code>sap-abap-mcp</code>. Cada configuração e credencial SAP permanece local.</div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="hero-inner">
+        <span class="eyebrow">Guia de configuração</span>
+        <h1>Ative o MCP e comece a programar em ABAP</h1>
+        <p>Instale os servidores MCP, conecte um cliente compatível a um sistema SAP via ADT e crie um report de teste em DEV.</p>
+        <div class="hero-meta"><span>Qualquer cliente compatível com MCP</span><span>Windows · macOS · Linux</span><span>Python 3.11+ · Node.js 24.11.1+</span></div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="toolbar"><button class="theme" id="theme-toggle" type="button" aria-label="Alternar tema">Alternar tema</button></div>
+
+      <section id="inicio">
+        <h2>Antes de começar</h2>
+        <p>O conector ABAP funciona localmente e conecta a sistemas SAP com ADT habilitado e acessível pela rede. Para usar o conjunto completo, o cliente precisa aceitar servidores locais por <code>stdio</code> e servidores HTTP remotos. O formato e o local do registro variam entre clientes.</p>
+        <div class="intro-grid">
+          <article class="card"><span class="icon">01</span><h3>Ferramentas locais</h3><p>Git, Python 3.11, Node.js 24.11.1 ou superior e um cliente que suporte MCP por <code>stdio</code> e HTTP.</p></article>
+          <article class="card"><span class="icon">02</span><h3>Acesso SAP</h3><p>Conectividade ou VPN, endpoint ADT disponível e um usuário SAP autorizado no ambiente desejado.</p></article>
+          <article class="card"><span class="icon">03</span><h3>Para gravar objetos</h3><p>Use um ambiente DEV autorizado, um pacote de desenvolvimento e uma request CTS aberta para pacote transportável.</p></article>
+        </div>
+        <div class="note"><b>Desenvolvimento ABAP:</b> o MCP consulta os serviços ADT disponíveis no ambiente e usa o fluxo adequado para o tipo de objeto. Para criar ou alterar objetos, habilite a escrita em um perfil DEV autorizado.</div>
+      </section>
+
+      <section id="instalacao">
+        <h2>Instalar e registrar os MCPs</h2>
+        <p>O setup faz a instalação e o registro automaticamente. Siga estes passos, sem configurar o cliente manualmente.</p>
+        <ol class="steps">
+          <li><b>Baixe o projeto para a pasta do usuário.</b> Abra o PowerShell no Windows ou o Terminal no macOS/Linux.
+            <h3>Windows · PowerShell</h3>
+            <div class="code-wrap"><pre><code>cd $HOME
+git clone https://github.com/Matheus503/sap-abap-mcp.git "$HOME\sap-abap-mcp"
+cd "$HOME\sap-abap-mcp"</code></pre><button class="copy" type="button">Copiar</button></div>
+            <h3>macOS ou Linux</h3>
+            <div class="code-wrap"><pre><code>cd "$HOME"
+git clone https://github.com/Matheus503/sap-abap-mcp.git "$HOME/sap-abap-mcp"
+cd "$HOME/sap-abap-mcp"</code></pre><button class="copy" type="button">Copiar</button></div>
+          </li>
+          <li><b>Execute o setup automático</b> na pasta do projeto.
+            <h3>Windows · PowerShell</h3>
+            <div class="code-wrap"><pre><code>.\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
+            <h3>macOS ou Linux</h3>
+            <div class="code-wrap"><pre><code>bash setup.sh</code></pre><button class="copy" type="button">Copiar</button></div>
+            <p>O setup verifica os requisitos, cria <code>.venv</code>, instala as dependências, pede para escolher Codex, Claude Code, Claude Desktop ou Cursor e registra os sete MCPs. Ao final, também oferece cadastrar um ambiente SAP.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="registro">
+        <h2>Finalizar a instalação</h2>
+        <ol class="steps">
+          <li><b>Reinicie o cliente escolhido</b> depois que o setup terminar. Abra o projeto no cliente de desenvolvimento e confira se os MCPs aparecem na lista de ferramentas.</li>
+          <li><b>Aguarde a primeira inicialização.</b> O <code>npx</code> baixa os pacotes dos servidores npm na primeira execução; mantenha a conexão com a internet ativa.</li>
+          <li><b>Inicie uma conversa nova</b> e siga para a configuração do ambiente SAP e o teste de conexão.</li>
+        </ol>
+      </section>
+
+      <section id="conexao">
+        <h2>Configurar e testar o ambiente SAP</h2>
+        <ol class="steps">
+          <li><b>Se o ambiente já foi cadastrado no setup, siga para a etapa 2.</b> Caso contrário, abra uma conversa nova, use <code>/init</code> e envie a instrução abaixo.
+            <div class="code-wrap"><pre><code>Inicie uma sessão SAP usando sap-abap-mcp.
+1. Chame list_environments e pergunte qual ambiente desejo usar. Não deduza pelo histórico.
+2. Se não houver perfil, peça alias, URL base do SAP, mandante de 3 dígitos, usuário SAP e idioma. Pergunte se é DEV e se a escrita deve ser habilitada; mantenha allow_write=false por padrão. Cadastre com save_environment.
+3. Nunca peça a senha na conversa. Se o ambiente foi cadastrado agora, mostre e explique o comando local retornado por save_environment para gravar a senha no cofre do sistema operacional.
+4. Use test_connection com o alias escolhido. Se a senha foi cadastrada agora, peça para executar o comando no terminal e reiniciar o cliente antes do teste.
+5. Antes de gravar, confirme o ambiente DEV, o pacote e, para pacote transportável, uma request CTS aberta.</code></pre><button class="copy" type="button">Copiar</button></div>
+          </li>
+          <li><b>Teste a conexão</b> com <code>test_connection</code>, usando o alias exato. Se o ambiente foi configurado durante o setup, a senha já está no cofre local. Se foi cadastrado pelo chat, execute no terminal local o comando de senha informado pelo MCP e reinicie o cliente antes do teste. Nunca envie a senha pela conversa.</li>
+        </ol>
+      </section>
+
+      <section id="programa">
+        <h2>Criar um report ABAP de teste</h2>
+        <ol class="steps">
+          <li><b>Escolha um nome novo</b> para o report, por exemplo <code>Z_MCP_SMOKE_AB</code>. Troque <code>AB</code> pelas próprias iniciais e use exatamente o mesmo nome no fonte.
+            <div class="code-wrap"><pre><code>REPORT z_mcp_smoke_ab.
+
+WRITE: / 'SAP ABAP MCP OK'.</code></pre><button class="copy" type="button">Copiar</button></div>
+          </li>
+          <li><b>Informe os dados do destino:</b> alias do ambiente, pacote de desenvolvimento e request CTS aberta. Confirme que o destino é DEV e que escrita está habilitada.</li>
+          <li><b>Peça para conferir se o nome já existe</b> e apresentar os dados e o fonte propostos. Revise e confirme a criação antes da chamada de escrita.</li>
+          <li><b>Solicite a criação com <code>create_abap_program</code>.</b> O MCP cria o report no pacote/request informados e solicita a ativação.</li>
+          <li><b>Confira a resposta de ativação</b> e valide o objeto no SAP ADT ou SE38. Não libere a request pelo MCP.</li>
+        </ol>
+        <div class="note"><b>Request:</b> o adaptador tipado exige uma request CTS existente para pacote transportável. Informe a request principal, não uma tarefa filha. Chamadas CTS diretas podem ser feitas via ADT apenas quando o endpoint estiver publicado e o usuário autorizar a operação exata.</div>
+      </section>
+
+      <section id="adt-direto">
+        <h2>Trabalhar com outros objetos pelo ADT</h2>
+        <p>Para grupos e módulos de função, DDIC, CDS/RAP, ampliações e outros tipos, o serviço ADT varia conforme o produto e a release SAP. A chamada direta permite usar esses endpoints sem esperar por uma ferramenta tipada.</p>
+        <ol class="steps">
+          <li><b>Confirme o ambiente</b> com <code>list_environments</code> e <code>test_connection</code>. Antes de gravar, confirme DEV, pacote e request CTS quando aplicável.</li>
+          <li><b>Consulte os serviços do backend</b> com <code>get_adt_discovery</code>. Use <code>search_objects</code> e <code>get_source</code> para localizar e entender o objeto quando ele já existir.</li>
+          <li><b>Prepare a operação específica</b>: método HTTP, caminho ADT, parâmetros, payload e tipo de conteúdo. Confira no catálogo ou na documentação do serviço se há etapas de lock, transporte, ativação e verificação.</li>
+          <li><b>Apresente o plano e peça autorização explícita</b> para o método e caminho exatos. Uma chamada direta pode criar, alterar, ativar, excluir ou executar objetos.</li>
+          <li><b>Depois da autorização, prepare a confirmação</b> chamando <code>adt_request</code> com os argumentos definidos e sem <code>confirmation</code>. Essa tentativa não envia a chamada ao SAP; ela retorna um fingerprint do ambiente, método, caminho, parâmetros, media types e hash do payload.</li>
+          <li><b>Repita sem alterar os argumentos</b> e informe <code>confirmation="CONFIRMAR ADT &lt;METODO&gt; &lt;HASH_12&gt;"</code> usando o fingerprint retornado. Revise a resposta SAP e consulte o estado final do objeto.</li>
+        </ol>
+        <div class="note warning"><b>Compatibilidade:</b> a ferramenta envia a chamada ADT, mas não adivinha o contrato de cada objeto nem executa automaticamente seu fluxo de ativação. O serviço publicado, a release e as autorizações SAP determinam o resultado. Endpoints fora de <code>/sap/bc/adt/*</code> exigem outro conector.</div>
+      </section>
+
+      <section id="ajuda">
+        <h2>Checklist e solução de problemas</h2>
+        <ul class="checklist">
+          <li><input type="checkbox" id="check-repo"><label for="check-repo"><b>Repositório clonado e requisitos instalados</b><small>Python 3.11+, Node.js 24.11.1+, npx e .venv disponíveis.</small></label></li>
+          <li><input type="checkbox" id="check-server"><label for="check-server"><b>Os sete MCPs foram registrados e o cliente reiniciado</b><small>Os pacotes npm foram carregados pelo npx na primeira inicialização.</small></label></li>
+          <li><input type="checkbox" id="check-profile"><label for="check-profile"><b>Ambiente e senha configurados localmente</b><small>O alias selecionado corresponde ao sistema desejado.</small></label></li>
+          <li><input type="checkbox" id="check-connection"><label for="check-connection"><b>test_connection retornou sucesso</b><small>URL e mandante conferidos antes de qualquer gravação.</small></label></li>
+          <li><input type="checkbox" id="check-report"><label for="check-report"><b>Report de teste criado e ativado</b><small>DEV, pacote e request CTS revisados.</small></label></li>
+        </ul>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Sintoma</th><th>O que conferir</th></tr></thead>
+          <tbody>
+            <tr><td>Algum MCP não aparece</td><td>Registro no cliente, caminhos locais, suporte a HTTP e stdio, Node.js/npx, acesso ao npm e reinício completo do aplicativo.</td></tr>
+            <tr><td>npx não inicia um servidor</td><td>Confirme Node.js 24.11.1 ou superior e acesso à internet. Na primeira inicialização, o npx precisa baixar o pacote correspondente.</td></tr>
+            <tr><td>Falha de conexão</td><td>VPN/rede, URL base, mandante, endpoint ADT e certificado CA corporativo, se aplicável.</td></tr>
+            <tr><td>HTTP 401</td><td>Usuário e senha do alias selecionado. Atualize a senha pelo comando local <code>set-password</code>.</td></tr>
+            <tr><td>Escrita bloqueada</td><td>Confirme que o perfil selecionado é DEV autorizado e está com <code>allow_write=true</code>.</td></tr>
+            <tr><td>Criação recusada</td><td>Confira nome Z/Y, pacote, request CTS aberta e se o objeto já existe.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <footer class="footer">
+        <p>Fonte e atualizações: <a href="https://github.com/Matheus503/sap-abap-mcp" target="_blank" rel="noreferrer">repositório SAP ABAP MCP</a>. Cada instalação usa seus próprios ambientes e credenciais locais.</p>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeButton = document.getElementById("theme-toggle");
+    var storedTheme = "";
+    try { storedTheme = localStorage.getItem("sap-abap-mcp-theme") || ""; } catch (e) {}
+    if (storedTheme === "light" || storedTheme === "dark") root.setAttribute("data-theme", storedTheme);
+    themeButton.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("sap-abap-mcp-theme", next); } catch (e) {}
+    });
+
+    document.querySelectorAll(".copy").forEach(function (button) {
+      button.addEventListener("click", async function () {
+        var code = button.parentElement.querySelector("pre");
+        var original = button.textContent;
+        try {
+          await navigator.clipboard.writeText(code.innerText);
+          button.textContent = "Copiado";
+        } catch (e) {
+          button.textContent = "Selecione e copie";
+        }
+        window.setTimeout(function () { button.textContent = original; }, 1600);
+      });
+    });
+
+    document.querySelectorAll("[data-open-dialog]").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        var dialog = document.getElementById(link.getAttribute("data-open-dialog"));
+        if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+      });
+    });
+    document.querySelectorAll("dialog.guide-dialog").forEach(function (dialog) {
+      dialog.querySelectorAll("[data-close-dialog]").forEach(function (button) {
+        button.addEventListener("click", function () { dialog.close(); });
+      });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+
+    document.querySelectorAll(".checklist input").forEach(function (input) {
+      var key = "sap-abap-mcp-" + input.id;
+      try { input.checked = localStorage.getItem(key) === "true"; } catch (e) {}
+      input.closest("li").classList.toggle("done", input.checked);
+      input.addEventListener("change", function () {
+        input.closest("li").classList.toggle("done", input.checked);
+        try { localStorage.setItem(key, String(input.checked)); } catch (e) {}
+      });
+    });
+
+    var links = Array.from(document.querySelectorAll(".nav-link"));
+    var sections = links.map(function (link) { return document.querySelector(link.getAttribute("href")); });
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          links.forEach(function (link) {
+            link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+          });
+        });
+      }, { rootMargin: "-18% 0px -68% 0px" });
+      sections.forEach(function (section) { if (section) observer.observe(section); });
+    }
+  })();
+</script>
+</body>
+</html>

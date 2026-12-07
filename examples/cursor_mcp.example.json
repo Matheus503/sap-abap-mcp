@@ -1,8 +1,38 @@
 {
   "mcpServers": {
     "sap-abap-mcp": {
+      "type": "stdio",
       "command": "C:\\caminho\\sap-abap-mcp\\.venv\\Scripts\\python.exe",
       "args": ["C:\\caminho\\sap-abap-mcp\\sap_adt_mcp_write.py"]
+    },
+    "abap-docs": {
+      "type": "http",
+      "url": "https://mcp-abap.marianzeis.de/mcp"
+    },
+    "ui5-mcp-server": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx --yes @ui5/mcp-server@0.3.3"]
+    },
+    "fiori-mcp": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx --yes @sap-ux/fiori-mcp-server@1.18.1 fiori-mcp"]
+    },
+    "cds-mcp": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx --yes @cap-js/mcp-server@0.1.0"]
+    },
+    "ui5-webcomponents-mcp": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx --yes @ui5/webcomponents-mcp-server@0.1.2"]
+    },
+    "mdk-mcp": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx --yes @sap/mdk-mcp-server@0.4.4 --schema-version 26.9"]
     }
   }
 }
