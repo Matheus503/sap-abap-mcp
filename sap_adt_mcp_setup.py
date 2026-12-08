@@ -47,8 +47,8 @@ def _ask(prompt: str, default: str = "") -> str:
 
 def configure_environment() -> None:
     print("Cadastro local do ambiente SAP. A senha será digitada sem aparecer na tela.")
-    profile_id = _ask("Alias curto do ambiente (ex.: DEV_EXEMPLO)").upper()
-    url = _ask("URL base do SAP (https://host, sem /sap/...)")
+    profile_id = _ask("Alias do ambiente (ex.: S4HANA_DEV; sem espaços)").upper()
+    url = _ask("URL base SAP (inclua https:// ou http://; sem /sap/...)")
     sap_client = _ask("Mandante SAP (3 dígitos)")
     sap_user = _ask("Usuário SAP")
     language = _ask("Idioma SAP", "PT").upper()

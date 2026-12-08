@@ -219,7 +219,7 @@ cd "$HOME\sap-abap-mcp"
 git pull origin main</code></pre><button class="copy" type="button">Copiar</button></div>
         <p><b>5. Execute o setup:</b></p>
         <div class="code-wrap"><pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
-        <p>Digite o número do cliente desejado (1 a 4) e pressione Enter. Codex, Claude Desktop e Cursor são configurados pelo arquivo local do cliente; Claude Code usa a CLI <code>claude</code>. Se a entrada ficar vazia ou inválida, o setup perguntará novamente. O comando não altera permanentemente a política do PowerShell.</p>
+        <p>Digite o número do cliente desejado (1 a 4) e pressione Enter. Codex, Claude Desktop e Cursor são configurados pelo arquivo local do cliente; Claude Code usa a CLI <code>claude</code>. Se cadastrar o SAP, use um alias sem espaços (ex.: <code>S4HANA_DEV</code>) e a URL completa, começando com <code>https://</code> ou <code>http://</code>. Se a entrada do cliente ficar vazia ou inválida, o setup perguntará novamente. O comando não altera permanentemente a política do PowerShell.</p>
         <p><b>6. Se precisar repetir o setup</b>, instale primeiro a ferramenta indicada (se houve erro de instalação), feche e reabra o PowerShell, atualize os arquivos e execute novamente:</p>
         <div class="code-wrap"><pre><code>cd "$HOME\sap-abap-mcp"
 git pull origin main

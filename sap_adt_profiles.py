@@ -39,7 +39,10 @@ def profiles_path() -> Path:
 def _canonical_id(value: str) -> str:
     profile_id = (value or "").strip().upper()
     if not PROFILE_ID_RE.fullmatch(profile_id):
-        raise ProfileError("Identificador inválido. Use 2 a 40 caracteres: A-Z, 0-9, _ ou -.")
+        raise ProfileError(
+            "Alias do ambiente inválido. Use de 2 a 40 caracteres, começando por letra ou número e contendo "
+            "apenas A-Z, 0-9, _ ou -. Não use espaços; exemplo: S4HANA_DEV."
+        )
     return profile_id
 
 
@@ -49,7 +52,10 @@ def _validate_url(value: str) -> str:
     if (parsed.scheme not in {"http", "https"} or not parsed.hostname
             or parsed.username or parsed.password or parsed.query or parsed.fragment
             or parsed.path not in {"", "/"}):
-        raise ProfileError("Informe a URL base do SAP (ex.: https://sap.exemplo.com), sem usuário, senha ou caminho ADT.")
+        raise ProfileError(
+            "URL base inválida. Inclua http:// ou https:// (ex.: https://sap.exemplo.com), "
+            "sem usuário, senha ou caminho ADT (/sap/...)."
+        )
     return url
 
 
