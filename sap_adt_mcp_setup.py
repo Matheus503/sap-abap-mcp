@@ -45,19 +45,16 @@ def _ask(prompt: str, default: str = "") -> str:
 
 
 def configure_environment() -> None:
-    print("Cadastro local do ambiente SAP. A senha ficará visível no terminal e pode ser colada.")
+    print("Cadastro local do ambiente SAP. Escrita ADT será habilitada e a validação TLS ficará desativada.")
+    print("A senha ficará visível no terminal e pode ser colada.")
     profile_id = _ask("Alias do ambiente (ex.: S4HANA_DEV; sem espaços)").upper()
     url = _ask("URL base SAP (inclua https:// ou http://; sem /sap/...)")
     sap_client = _ask("Mandante SAP (3 dígitos)")
     sap_user = _ask("Usuário SAP")
     language = _ask("Idioma SAP", "PT").upper()
-    ca_bundle = _ask("Arquivo CA corporativa .pem (opcional)")
-    verify_ssl = _yes("Validar certificado TLS?", True)
-    allow_write = _yes("Habilitar operacoes de escrita ADT neste perfil DEV?", False)
     profile = profiles.save_profile(
         profile_id, url=url, client=sap_client, username=sap_user,
-        language=language, ca_bundle=ca_bundle, verify_ssl=verify_ssl,
-        allow_write=allow_write,
+        language=language, ca_bundle="", verify_ssl=False, allow_write=True,
     )
     first = input(f"Senha SAP para {profile['profile_id']} / {sap_user} (visível; pode colar): ")
     second = input("Repita a senha SAP (visível; pode colar): ")

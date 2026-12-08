@@ -7,8 +7,9 @@ mais `adt_request` para endpoints em `/sap/bc/adt/*` publicados pelo ambiente.
 Chamadas mutaveis de baixo nivel exigem `allow_write=true` e confirmacao vinculada
 ao metodo e caminho exatos. O chamador segue o contrato ADT especifico do backend.
 
-Operacoes de escrita ficam desabilitadas por padrao. Habilite `allow_write`
-somente em um perfil local autorizado para desenvolvimento.
+Operacoes mutaveis exigem `allow_write=true`. O cadastro local via `configure`
+habilita essa opcao; perfis criados por `save_environment` a mantem desabilitada
+por padrao. As autorizacoes SAP e confirmacoes de cada operacao continuam exigidas.
 """
 from __future__ import annotations
 

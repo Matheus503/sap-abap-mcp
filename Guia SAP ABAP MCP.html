@@ -219,7 +219,7 @@ cd "$HOME\sap-abap-mcp"
 git pull origin main</code></pre><button class="copy" type="button">Copiar</button></div>
         <p><b>5. Execute o setup:</b></p>
         <div class="code-wrap"><pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
-        <p>Digite o número do cliente desejado (1 a 4) e pressione Enter. Codex, Claude Desktop e Cursor são configurados pelo arquivo local do cliente; Claude Code usa a CLI <code>claude</code>. Se cadastrar o SAP, use um alias sem espaços (ex.: <code>S4HANA_DEV</code>) e a URL completa, começando com <code>https://</code> ou <code>http://</code>. A senha pode ser colada e aparecerá no terminal durante a entrada; ela fica salva no cofre do sistema. Se a entrada do cliente ficar vazia ou inválida, o setup perguntará novamente. O comando não altera permanentemente a política do PowerShell.</p>
+        <p>Digite o número do cliente desejado (1 a 4) e pressione Enter. Codex, Claude Desktop e Cursor são configurados pelo arquivo local do cliente; Claude Code usa a CLI <code>claude</code>. Se cadastrar o SAP, use um alias sem espaços (ex.: <code>S4HANA_DEV</code>) e a URL completa, começando com <code>https://</code> ou <code>http://</code>. A senha pode ser colada e aparecerá no terminal durante a entrada; ela fica salva no cofre do sistema. O setup habilita escrita ADT e desativa validação TLS automaticamente.</p>
         <p><b>6. Se precisar repetir o setup</b>, instale primeiro a ferramenta indicada (se houve erro de instalação), feche e reabra o PowerShell, atualize os arquivos e execute novamente:</p>
         <div class="code-wrap"><pre><code>cd "$HOME\sap-abap-mcp"
 git pull origin main
@@ -246,7 +246,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre>
           <li><b>Se cadastrou o ambiente durante o setup:</b> escolha o alias cadastrado. A senha já está salva localmente.</li>
           <li><b>Se ainda não cadastrou o ambiente:</b> envie:
             <div class="code-wrap"><pre><code>Quero cadastrar um ambiente SAP.</code></pre><button class="copy" type="button">Copiar</button></div>
-            <p>Informe alias, URL, mandante, usuário e idioma. Confirme se é DEV e se deseja habilitar escrita.</p>
+            <p>Informe alias, URL, mandante, usuário e idioma. No cadastro pelo chat, confirme se é DEV e se deseja habilitar escrita.</p>
             <p>Para salvar a senha, execute no PowerShell o comando fornecido pelo MCP. Exemplo: troque <code>ALIAS_DO_AMBIENTE</code> pelo alias cadastrado.</p>
             <div class="code-wrap"><pre><code>cd "$HOME\sap-abap-mcp"
 .\.venv\Scripts\python.exe .\sap_adt_mcp_setup.py set-password --environment ALIAS_DO_AMBIENTE</code></pre><button class="copy" type="button">Copiar</button></div>

@@ -7,7 +7,7 @@ Conector local para desenvolvimento ABAP via ADT, compartilhável entre Codex, C
 - A matriz detalhada esta em [OBJECT_CAPABILITIES.md](OBJECT_CAPABILITIES.md) e pode ser consultada no MCP pela ferramenta **list_object_capabilities**.
 - Acessa sistemas ABAP com o endpoint HTTP ADT habilitado e alcançável pela rede/VPN. A autenticação atual usa usuário e senha SAP via HTTP Basic, armazenados no cofre local.
 - Pesquisa objetos, lê fontes e lista pacotes.
-- Pode criar, completar e alterar reports `Z/Y`, classes e interfaces `Z/Y`. Para classes, também pode alterar os includes `definitions`, `implementations`, `macros` e `testclasses`. Escrita é desabilitada por perfil por padrão; habilite somente em DEV autorizado.
+- Pode criar, completar e alterar reports `Z/Y`, classes e interfaces `Z/Y`. Para classes, também pode alterar os includes `definitions`, `implementations`, `macros` e `testclasses`. As gravações exigem `allow_write=true`; veja a configuração padrão em [Escrita em DEV](#escrita-em-dev).
 - Escrita em pacote transportável exige pacote e request CTS existente nos adaptadores tipados. `$TMP` só é usado quando escolhido explicitamente.
 - `adt_request` permite chamar endpoints ADT publicados pelo SAP selecionado para outros tipos, como funções, DDIC, CDS/RAP e ampliações. Esses fluxos usam o contrato específico do backend e ainda não têm adaptadores tipados.
 - O acesso geral fica em `/sap/bc/adt/*`. SAP GUI, RFC, OData e serviços fora de ADT precisam de outro conector.
@@ -83,7 +83,7 @@ Os perfis ficam no diretório de configuração pessoal do sistema operacional. 
 
 ## Escrita em DEV
 
-Na configuração local do perfil, `allow_write` começa como `false`. Habilite escrita somente para um perfil DEV autorizado. Isso libera os adaptadores tipados para reports, classes e interfaces `Z/Y` e as chamadas mutáveis da ferramenta `adt_request`. As autorizações do usuário SAP e os serviços publicados pelo backend continuam determinando o que pode ser feito.
+O cadastro pelo comando local `configure` habilita escrita ADT, desativa validação TLS e não configura um arquivo CA. Perfis criados pelo fluxo `save_environment` mantêm `allow_write=false` por padrão. A escrita libera os adaptadores tipados para reports, classes e interfaces `Z/Y` e as chamadas mutáveis da ferramenta `adt_request`; as autorizações do usuário SAP e os serviços publicados pelo backend continuam determinando o que pode ser feito.
 
 Antes de criar, a pessoa informa explicitamente o pacote e, se for transportável, a request CTS aberta. Para editar ou completar um objeto existente pelos adaptadores tipados, o MCP inspeciona o fonte e exige o pacote atual, a request quando aplicável e confirmação vinculada ao fonte proposto.
 
