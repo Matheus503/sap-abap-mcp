@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $projectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $projectDir
@@ -44,15 +44,20 @@ if ($LASTEXITCODE -ne 0) { throw "Falha ao atualizar pip." }
 & $venvPython -m pip install -r (Join-Path $projectDir "requirements.txt")
 if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar dependências." }
 
-Write-Host ""
-Write-Host "Escolha o cliente para registrar o conjunto de servidores MCP:"
-Write-Host "1 - Codex"
-Write-Host "2 - Claude Code"
-Write-Host "3 - Claude Desktop"
-Write-Host "4 - Cursor"
-$selection = Read-Host "Número (1-4)"
 $clients = @{ "1" = "codex"; "2" = "claude-code"; "3" = "claude-desktop"; "4" = "cursor" }
-if (-not $clients.ContainsKey($selection)) { throw "Seleção inválida." }
+do {
+    Write-Host ""
+    Write-Host "Escolha o cliente para registrar o conjunto de servidores MCP:"
+    Write-Host "1 - Codex"
+    Write-Host "2 - Claude Code"
+    Write-Host "3 - Claude Desktop"
+    Write-Host "4 - Cursor"
+    $selection = (Read-Host "Digite o número desejado (1-4)").Trim()
+    if (-not $clients.ContainsKey($selection)) {
+        Write-Host "Opção inválida. Digite 1, 2, 3 ou 4." -ForegroundColor Yellow
+    }
+} until ($clients.ContainsKey($selection))
+
 & $venvPython (Join-Path $projectDir "sap_adt_mcp_setup.py") register-host --client $clients[$selection]
 if ($LASTEXITCODE -ne 0) { throw "Falha ao registrar o MCP no cliente escolhido." }
 
