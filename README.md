@@ -35,6 +35,8 @@ Esses servidores ampliam o apoio a documentação e desenvolvimento de aplicaç�
 
 Cada instalação precisa de Python 3.11 ou superior, Node.js 24.11.1 ou superior, acesso ao npm/npx e um cliente MCP que suporte `stdio` e HTTP remoto. Para conectar ao SAP, também é necessária rede/VPN e um usuário SAP próprio. O Node.js é necessário para os servidores complementares, em especial o MDK MCP.
 
+Para uma instalação nova no Windows, siga o [guia passo a passo](Guia%20SAP%20ABAP%20MCP.html). Ele verifica Git, Python e Node.js e indica como instalar somente o que estiver faltando.
+
 ### Windows PowerShell
 
 ```powershell

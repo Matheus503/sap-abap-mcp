@@ -197,18 +197,31 @@
       <div class="toolbar"><button class="theme" id="theme-toggle" type="button" aria-label="Alternar tema">Alternar tema</button></div>
 
       <section id="instalacao">
-        <h2>Instalação no Windows</h2>
-        <p>Confirme que o Git está instalado:</p>
+        <h2>Instalação em notebook Windows novo</h2>
+        <p>Abra o PowerShell. Se Git, Python 3.11+ e Node.js 24.11.1+ já estiverem instalados, pule as instalações e continue para baixar o projeto.</p>
+        <p><b>1. Git — confira:</b></p>
         <div class="code-wrap"><pre><code>git --version</code></pre><button class="copy" type="button">Copiar</button></div>
-        <p>Se o comando não for reconhecido, instale o Git:</p>
+        <p>Se o comando não for reconhecido, instale:</p>
         <div class="code-wrap"><pre><code>winget install --id Git.Git -e --source winget</code></pre><button class="copy" type="button">Copiar</button></div>
-        <p>Feche e reabra o PowerShell depois da instalação. Se o WinGet não estiver disponível, use o <a href="https://git-scm.com/download/win" target="_blank" rel="noopener noreferrer">instalador oficial do Git for Windows</a>.</p>
-        <p>Com o Git disponível, execute:</p>
+        <p><b>2. Python 3.11 ou superior — confira:</b></p>
+        <div class="code-wrap"><pre><code>py -3 --version</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p>Se estiver ausente ou abaixo da versão 3.11, instale:</p>
+        <div class="code-wrap"><pre><code>winget install --id Python.Python.3.13 -e --source winget</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p><b>3. Node.js 24.11.1 ou superior — confira:</b></p>
+        <div class="code-wrap"><pre><code>node --version</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p>Se estiver ausente ou abaixo da versão 24.11.1, instale:</p>
+        <div class="code-wrap"><pre><code>winget install --id OpenJS.NodeJS.LTS -e --source winget</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p>Depois de instalar uma ou mais ferramentas, feche e reabra o PowerShell. Se o WinGet não estiver disponível, use os instaladores oficiais: <a href="https://git-scm.com/download/win" target="_blank" rel="noopener noreferrer">Git</a>, <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener noreferrer">Python</a> e <a href="https://nodejs.org/en/download/" target="_blank" rel="noopener noreferrer">Node.js</a>.</p>
+        <p><b>4. Baixe o projeto uma vez.</b> Não é necessária conta GitHub para clonar este repositório público.</p>
         <div class="code-wrap"><pre><code>cd $HOME
 git clone https://github.com/Matheus503/sap-abap-mcp.git "$HOME\sap-abap-mcp"
-cd "$HOME\sap-abap-mcp"
+cd "$HOME\sap-abap-mcp"</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p><b>5. Execute o setup:</b></p>
+        <div class="code-wrap"><pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p>Escolha o cliente no menu. O setup registra os MCPs e oferece cadastrar um ambiente SAP. O comando não altera permanentemente a política do PowerShell.</p>
+        <p>Se o setup parar por falta de Python ou Node.js, instale a ferramenta indicada, feche e reabra o PowerShell. Não repita o clone; execute:</p>
+        <div class="code-wrap"><pre><code>cd "$HOME\sap-abap-mcp"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
-        <p>Escolha o cliente no menu. O setup registra os MCPs e oferece cadastrar um ambiente SAP. O comando executa o setup sem alterar permanentemente a política do PowerShell.</p>
       </section>
 
       <section id="registro">
