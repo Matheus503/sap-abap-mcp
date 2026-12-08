@@ -73,4 +73,4 @@ if ((Read-Host "Cadastrar um ambiente SAP agora? (s/N)").Trim().ToLower() -in @(
 }
 
 Write-Host ""
-Write-Host "Setup concluído. Reinicie o cliente MCP, abra uma conversa nova e use /init."
+Write-Host "Setup concluído. Reinicie o cliente MCP, abra uma conversa nova e envie: Inicie uma sessão SAP usando sap-abap-mcp."

@@ -51,13 +51,13 @@ bash setup.sh
 
 O instalador cria `.venv`, instala as dependências Python e registra os sete servidores no Codex, Claude Code, Claude Desktop ou Cursor, preservando outras configurações MCP existentes. Os pacotes npm ficam fixados em versões e são baixados pelo `npx` na primeira inicialização; é necessária conexão com a internet nesse primeiro uso. O setup pode cadastrar o primeiro ambiente SAP ou deixar isso para a primeira conversa.
 
-Reinicie o cliente depois do setup. Abra este repositório no cliente de desenvolvimento e inicie uma sessão SAP. Codex, Claude Code e Cursor recebem as instruções do projeto pelos arquivos `AGENTS.md`, `CLAUDE.md` e `.cursor/rules/`. `/init` não é um comando MCP universal; em Claude Desktop, use o texto de [examples/init-instruction.md](examples/init-instruction.md) nas instruções do projeto ou comece a conversa pedindo para iniciar uma sessão SAP.
+Reinicie o cliente depois do setup. Abra este repositório no cliente de desenvolvimento e, em uma conversa nova, envie a mensagem `Inicie uma sessão SAP usando sap-abap-mcp.`. É uma instrução em texto normal, independente de comandos específicos de cada cliente. Codex, Claude Code e Cursor também recebem as instruções do projeto pelos arquivos `AGENTS.md`, `CLAUDE.md` e `.cursor/rules/`.
 
 ## Configuração e seleção do ambiente
 
-No `/init`, o MCP lista os ambientes cadastrados. A pessoa escolhe um alias, como `DEV_EXEMPLO`, e o assistente testa a conexão antes de qualquer trabalho. Todas as chamadas seguintes devem incluir esse alias em `environment`, para não misturar destinos.
+Ao iniciar uma sessão, o MCP lista os ambientes cadastrados. A pessoa escolhe um alias, como `DEV_EXEMPLO`, e o assistente testa a conexão antes de qualquer trabalho. Todas as chamadas seguintes devem incluir esse alias em `environment`, para não misturar destinos.
 
-Se o ambiente ainda não estiver cadastrado, o `/init` coleta alias, URL base, mandante, usuário e idioma, e chama `save_environment`. Essa ferramenta grava somente metadados locais, sem senha. Em seguida, o assistente fornece o comando para armazenar a senha localmente.
+Se o ambiente ainda não estiver cadastrado, o assistente coleta alias, URL base, mandante, usuário e idioma, e chama `save_environment`. Essa ferramenta grava somente metadados locais, sem senha. Em seguida, o assistente fornece o comando para armazenar a senha localmente.
 
 No terminal local, a pessoa executa o comando com o alias indicado. A senha pode ser digitada ou colada e ficará visível no terminal durante a entrada; a credencial fica no gerenciador de credenciais do sistema operacional:
 
@@ -69,7 +69,7 @@ No terminal local, a pessoa executa o comando com o alias indicado. A senha pode
 .venv/bin/python sap_adt_mcp_setup.py set-password --environment DEV_EXEMPLO
 ```
 
-Depois, reinicie o cliente MCP e retome o `/init` para chamar `test_connection`. Também é possível cadastrar um perfil completo pelo terminal:
+Depois, reinicie o cliente MCP e envie novamente `Inicie uma sessão SAP usando sap-abap-mcp.` para chamar `test_connection`. Também é possível cadastrar um perfil completo pelo terminal:
 
 ```powershell
 .\.venv\Scripts\python.exe .\sap_adt_mcp_setup.py configure
@@ -95,7 +95,7 @@ Para usar `adt_request`, consulte `get_adt_discovery` e confirme o ambiente e o 
 
 O instalador registra o processo local e os servidores complementares, usando a mesma pasta clonada para `sap-abap-mcp`. Se preferir configurar manualmente, adapte os exemplos em [examples](examples/). Os exemplos de comando e caminho usam Windows; em macOS/Linux, troque `cmd /c npx ...` por `npx` com os mesmos argumentos. Os clientes têm formatos diferentes; por exemplo, Codex usa sua configuração MCP própria e Cursor usa `mcp.json`.
 
-`/init` não é parte do protocolo MCP e cada cliente decide se oferece esse comando. Os arquivos de instrução incluídos neste repositório mantêm o mesmo fluxo de seleção nos clientes que leem instruções de projeto.
+O início da sessão usa uma mensagem em texto normal, sem depender de comandos especiais do cliente. Os arquivos de instrução incluídos neste repositório mantêm o mesmo fluxo de seleção nos clientes que leem instruções de projeto.
 
 ## Atualização
 

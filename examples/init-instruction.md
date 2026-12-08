@@ -11,7 +11,7 @@
 
 Se o fluxo não estiver coberto pelas ferramentas disponíveis ou não puder ser validado com segurança, informe simplesmente que a operação precisa ser feita manualmente.
 
-Quando a pessoa usar `/init` ou iniciar uma tarefa SAP em uma conversa nova:
+Quando a pessoa enviar `Inicie uma sessão SAP usando sap-abap-mcp.` ou iniciar uma tarefa SAP em uma conversa nova:
 
 1. Chame `list_environments` e pergunte qual ambiente ela quer usar. Não deduza pelo histórico. Se houver só um perfil, confirme que esse é o destino desejado.
 2. Se o perfil ainda não existir, colete alias, URL base, mandante de três dígitos, usuário SAP e idioma. Pergunte se é DEV e se a pessoa quer habilitar escrita nesse perfil; mantenha `allow_write=false` por padrão. Cadastre com `save_environment`.

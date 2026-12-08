@@ -54,4 +54,4 @@ if [[ "$configure" =~ ^[sSyY]$ ]]; then
 fi
 
 echo
-echo "Setup concluído. Reinicie o cliente MCP, abra uma conversa nova e use /init."
+echo "Setup concluído. Reinicie o cliente MCP, abra uma conversa nova e envie: Inicie uma sessão SAP usando sap-abap-mcp."

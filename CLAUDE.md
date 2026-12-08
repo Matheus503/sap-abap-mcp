@@ -11,7 +11,7 @@
 
 These servers do not provide typed workflows for every SAP object. If no supported, validated workflow is available, tell the user briefly that the operation must be done manually.
 
-When the user starts an SAP task or requests `/init`:
+When the user asks to start an SAP session or starts an SAP task:
 
 1. Call `list_environments`. Ask which alias to use; do not infer it from older chats. Confirm the target before calling SAP tools.
 2. If the requested environment is not listed, collect its alias, base URL, three-digit mandante, SAP username, language, TLS CA file if needed, and whether this is an authorized DEV profile that needs write access. Keep `allow_write=false` unless the user explicitly enables it. Call `save_environment` with metadata only.

@@ -203,7 +203,7 @@ def configure_environment() -> None:
     profiles.set_password(profile, first)
     print(f"Ambiente {profile['profile_id']} cadastrado em {profiles.profiles_path()}")
     print("Senha armazenada no cofre local. Nenhuma conexão foi feita ao SAP.")
-    print("Abra uma conversa nova e use /init para selecionar o ambiente e testar a conexão.")
+    print("Abra uma conversa nova e envie: Inicie uma sessão SAP usando sap-abap-mcp.")
 
 
 def set_password(profile_id: str) -> None:
