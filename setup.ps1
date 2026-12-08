@@ -59,11 +59,17 @@ do {
 } until ($clients.ContainsKey($selection))
 
 & $venvPython (Join-Path $projectDir "sap_adt_mcp_setup.py") register-host --client $clients[$selection]
-if ($LASTEXITCODE -ne 0) { throw "Falha ao registrar o MCP no cliente escolhido." }
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Cadastro não concluído. Corrija o erro acima e execute setup.ps1 novamente." -ForegroundColor Red
+    exit $LASTEXITCODE
+}
 
 if ((Read-Host "Cadastrar um ambiente SAP agora? (s/N)").Trim().ToLower() -in @("s", "sim", "y", "yes")) {
     & $venvPython (Join-Path $projectDir "sap_adt_mcp_setup.py") configure
-    if ($LASTEXITCODE -ne 0) { throw "Falha ao cadastrar o ambiente SAP." }
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Cadastro do ambiente não concluído. Corrija o erro acima e execute configure novamente." -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
 }
 
 Write-Host ""

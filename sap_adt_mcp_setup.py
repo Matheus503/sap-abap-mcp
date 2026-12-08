@@ -341,7 +341,7 @@ def _write_json_host_config(client: str) -> tuple[Path, list[str], list[str]]:
     path = _host_config_path(client)
     if path.exists():
         try:
-            config = json.loads(path.read_text(encoding="utf-8"))
+            config = json.loads(path.read_text(encoding="utf-8-sig"))
         except (OSError, json.JSONDecodeError) as exc:
             raise profiles.ProfileError(f"Não consegui ler {path}; não alterei o arquivo: {exc}") from exc
     else:
@@ -422,7 +422,8 @@ def _register_cli_host(client: str) -> None:
     if not path:
         raise profiles.ProfileError(
             "Não encontrei o comando claude (Claude Code CLI). Instale o Claude Code, abra um PowerShell novo "
-            "e repita o cadastro. Instruções: https://code.claude.com/docs/en/quickstart"
+            "e repita o cadastro. Se você usa apenas o Claude Desktop, escolha a opção 3. "
+            "Instruções: https://code.claude.com/docs/en/quickstart"
         )
     registered: list[str] = []
     preserved: list[str] = []
