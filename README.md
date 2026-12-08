@@ -49,9 +49,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 bash setup.sh
 ```
 
-O instalador cria `.venv`, instala as dependências Python e registra os sete servidores no Codex, Claude Code, Claude Desktop ou Cursor, preservando outras configurações MCP existentes. Os pacotes npm ficam fixados em versões e são baixados pelo `npx` na primeira inicialização; é necessária conexão com a internet nesse primeiro uso. O setup pode cadastrar o primeiro ambiente SAP ou deixar isso para a primeira conversa.
+O instalador cria `.venv`, instala as dependências Python, registra os sete servidores MCP e disponibiliza as skills ABAP para o cliente escolhido, preservando outras configurações MCP existentes. As skills ficam versionadas em `.agents/skills` para Codex e Cursor; para Claude Code, o setup as copia para `~/.claude/skills`; para Claude Desktop, gera ZIPs em `dist/claude-skills` para importação em **Customize > Skills**. Após atualizar o repositório, execute o setup novamente para atualizar as skills instaladas; no Claude Desktop, importe os ZIPs atualizados. Os pacotes npm ficam fixados em versões e são baixados pelo `npx` na primeira inicialização; é necessária conexão com a internet nesse primeiro uso. O setup pode cadastrar o primeiro ambiente SAP ou deixar isso para a primeira conversa.
 
-Reinicie o cliente depois do setup. Abra este repositório no cliente de desenvolvimento e, em uma conversa nova, envie a mensagem `Inicie uma sessão SAP usando sap-abap-mcp.`. É uma instrução em texto normal, independente de comandos específicos de cada cliente. Codex, Claude Code e Cursor também recebem as instruções do projeto pelos arquivos `AGENTS.md`, `CLAUDE.md` e `.cursor/rules/`.
+Reinicie o cliente depois do setup. Abra este repositório no cliente de desenvolvimento e, em uma conversa nova, envie a mensagem `Inicie uma sessão SAP usando sap-abap-mcp.`. No Claude Desktop, importe os ZIPs gerados e habilite as skills. É uma instrução em texto normal, independente de comandos especiais. Codex, Claude Code e Cursor também recebem as instruções do projeto pelos arquivos `AGENTS.md`, `CLAUDE.md` e `.cursor/rules/`.
+
+Skills incluídas: `abap-object-development` para desenvolvimento ABAP; `sap-gap-delivery` para implementar demandas GAP; `abap-unit-tests` para testes ABAP Unit; e `abap-atc-check` para verificar ATC quando o ambiente publicar um fluxo ADT compatível, ou orientar a execução manual.
 
 ## Configuração e seleção do ambiente
 

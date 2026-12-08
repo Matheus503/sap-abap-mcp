@@ -9,3 +9,4 @@ sap_profiles.local.*
 *.log
 *.tmp
 profiles.json
+/dist/

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import unicodedata
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 import xml.etree.ElementTree as ET
 
 import tomlkit
@@ -20,6 +21,7 @@ import sap_adt_profiles as profiles
 SERVER_NAME = "sap-abap-mcp"
 ROOT = Path(__file__).resolve().parent
 SERVER_SCRIPT = ROOT / "sap_adt_mcp_write.py"
+SKILLS_ROOT = ROOT / ".agents" / "skills"
 DOCS_SERVER_URL = "https://mcp-abap.marianzeis.de/mcp"
 MIN_NODE_VERSION = (24, 11, 1)
 
@@ -454,6 +456,86 @@ def _register_cli_host(client: str) -> None:
         raise profiles.ProfileError("Alguns servidores não foram registrados:\n- " + "\n- ".join(failures))
 
 
+def _available_skills() -> list[Path]:
+    if not SKILLS_ROOT.is_dir():
+        raise profiles.ProfileError(f"Diretório de skills não encontrado: {SKILLS_ROOT}")
+    skills = sorted(path for path in SKILLS_ROOT.iterdir() if path.is_dir() and not path.is_symlink())
+    if not skills:
+        raise profiles.ProfileError(f"Nenhuma skill encontrada em {SKILLS_ROOT}")
+    for skill in skills:
+        manifest = skill / "SKILL.md"
+        if not manifest.is_file():
+            raise profiles.ProfileError(f"Skill sem SKILL.md: {skill.name}")
+        header = manifest.read_text(encoding="utf-8").split("---", 2)
+        if len(header) < 3 or not re.search(rf"(?m)^name:\s*{re.escape(skill.name)}\s*$", header[1]):
+            raise profiles.ProfileError(f"O campo name no frontmatter deve corresponder à pasta {skill.name}.")
+    return skills
+
+
+def _skill_snapshot(skill: Path) -> dict[str, bytes]:
+    return {
+        file.relative_to(skill).as_posix(): file.read_bytes()
+        for file in skill.rglob("*") if file.is_file()
+    }
+
+
+def _copy_skills_to(destination_root: Path, skills: list[Path]) -> None:
+    destination_root.mkdir(parents=True, exist_ok=True)
+    for skill in skills:
+        destination = destination_root / skill.name
+        if destination.is_symlink():
+            raise profiles.ProfileError(f"A skill destination is a symbolic link; refusing to write: {destination}")
+        if destination.exists() and not destination.is_dir():
+            raise profiles.ProfileError(f"A skill destination exists and is not a directory: {destination}")
+        source_files = _skill_snapshot(skill)
+        existing_files = _skill_snapshot(destination) if destination.is_dir() else {}
+        if source_files == existing_files:
+            print(f"Skill {skill.name}: já instalada.")
+            continue
+        if existing_files and not _yes(
+            f"A skill {skill.name} já existe em {destination}. Atualizar os arquivos do projeto?", False
+        ):
+            print(f"Skill {skill.name}: instalação existente preservada.")
+            continue
+        for relative, content in source_files.items():
+            target = destination / Path(relative)
+            if target.is_symlink():
+                raise profiles.ProfileError(f"Um arquivo da skill de destino é um link simbólico: {target}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        print(f"Skill {skill.name}: instalada em {destination}.")
+
+
+def _package_skills_for_claude_desktop(skills: list[Path]) -> Path:
+    output = ROOT / "dist" / "claude-skills"
+    output.mkdir(parents=True, exist_ok=True)
+    for skill in skills:
+        archive = output / f"{skill.name}.zip"
+        with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
+            for file in skill.rglob("*"):
+                if file.is_file():
+                    bundle.write(file, f"{skill.name}/{file.relative_to(skill).as_posix()}")
+        print(f"Skill {skill.name}: pacote criado em {archive}.")
+    return output
+
+
+def install_skills(client: str) -> None:
+    skills = _available_skills()
+    names = ", ".join(skill.name for skill in skills)
+    if client == "codex":
+        print(f"Skills disponíveis no projeto em {SKILLS_ROOT}: {names}. Abra o repositório no Codex.")
+    elif client == "cursor":
+        print(f"Skills disponíveis no projeto em {SKILLS_ROOT}: {names}. Abra o repositório no Cursor.")
+    elif client == "claude-code":
+        _copy_skills_to(Path.home() / ".claude" / "skills", skills)
+    elif client == "claude-desktop":
+        output = _package_skills_for_claude_desktop(skills)
+        print(
+            "No Claude Desktop, importe cada ZIP em Customize > Skills > + > Create skill > "
+            f"Upload a skill. Os arquivos estão em {output}."
+        )
+
+
 def register_host(client: str) -> None:
     normalized = client.strip().lower()
     if normalized not in {"cursor", "claude-desktop", "codex", "claude-code"}:
@@ -477,6 +559,7 @@ def register_host(client: str) -> None:
             print("Nenhuma alteração necessária na configuração.")
     elif normalized == "claude-code":
         _register_cli_host(normalized)
+    install_skills(normalized)
     print("Os pacotes npm serão baixados pelo npx na primeira inicialização de cada servidor local.")
 
 

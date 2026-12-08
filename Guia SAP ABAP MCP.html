@@ -230,6 +230,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre>
         <h2>Finalizar a instalação</h2>
         <ol class="steps">
           <li><b>Reinicie o cliente escolhido</b> depois que o setup terminar. Abra o projeto no cliente de desenvolvimento e confira se os MCPs aparecem na lista de ferramentas.</li>
+          <li><b>Use as skills instaladas.</b> Codex e Cursor leem as skills do repositório; Claude Code as instala no perfil do usuário. No Claude Desktop, importe os arquivos ZIP gerados em <code>dist/claude-skills</code> por <b>Customize &gt; Skills &gt; + &gt; Create skill &gt; Upload a skill</b>.</li>
           <li><b>Aguarde a primeira inicialização.</b> O <code>npx</code> baixa os pacotes dos servidores npm na primeira execução; mantenha a conexão com a internet ativa.</li>
           <li><b>Inicie uma conversa nova</b> e siga para a configuração do ambiente SAP e o teste de conexão.</li>
         </ol>
