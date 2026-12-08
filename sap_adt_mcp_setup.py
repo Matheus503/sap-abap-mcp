@@ -12,6 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import tomlkit
+
 import sap_adt_profiles as profiles
 
 SERVER_NAME = "sap-abap-mcp"
@@ -147,6 +149,58 @@ def _server_configs() -> dict[str, dict[str, object]]:
     return servers
 
 
+def _codex_config_path() -> Path:
+    codex_home = Path(os.getenv("CODEX_HOME") or (Path.home() / ".codex")).expanduser()
+    return codex_home / "config.toml"
+
+
+def _write_codex_host_config() -> tuple[Path, list[str], list[str]]:
+    path = _codex_config_path()
+    if path.exists():
+        try:
+            config = tomlkit.parse(path.read_text(encoding="utf-8"))
+        except (OSError, tomlkit.exceptions.ParseError) as exc:
+            raise profiles.ProfileError(f"Não consegui ler {path}; não alterei o arquivo: {exc}") from exc
+    else:
+        config = tomlkit.document()
+
+    servers = config.get("mcp_servers")
+    if servers is None:
+        servers = tomlkit.table()
+        config.add("mcp_servers", servers)
+    elif not isinstance(servers, (tomlkit.items.Table, tomlkit.items.InlineTable)):
+        raise profiles.ProfileError(f"A seção mcp_servers em {path} não é uma tabela; não alterei o arquivo.")
+
+    added: list[str] = []
+    preserved: list[str] = []
+    npm_names = {item[0] for item in NPM_MCP_SERVERS}
+    for name, server_config in _server_configs().items():
+        desired = {key: value for key, value in server_config.items() if key != "type"}
+        if name in npm_names:
+            desired["startup_timeout_sec"] = 300
+        existing = servers.get(name)
+        if existing is not None and hasattr(existing, "unwrap") and existing.unwrap() == desired:
+            print(f"{name}: já configurado; mantido.")
+            preserved.append(name)
+            continue
+        if existing is not None and not _yes(f"{name} já existe em {path}. Substituir essa entrada?", False):
+            print(f"{name}: configuração existente preservada.")
+            preserved.append(name)
+            continue
+        entry = tomlkit.table()
+        for key, value in desired.items():
+            entry.add(key, value)
+        servers[name] = entry
+        added.append(name)
+
+    if added:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_suffix(path.suffix + ".tmp")
+        temp.write_text(tomlkit.dumps(config), encoding="utf-8", newline="")
+        os.replace(temp, path)
+    return path, added, preserved
+
+
 def _write_json_host_config(client: str) -> tuple[Path, list[str], list[str]]:
     path = _host_config_path(client)
     if path.exists():
@@ -164,8 +218,12 @@ def _write_json_host_config(client: str) -> tuple[Path, list[str], list[str]]:
     added: list[str] = []
     preserved: list[str] = []
     for name, server_config in _server_configs().items():
+        desired = (
+            {key: value for key, value in server_config.items() if key != "type"}
+            if client == "cursor" else server_config
+        )
         if name in servers:
-            if servers[name] == server_config:
+            if servers[name] == desired:
                 print(f"{name}: já configurado; mantido.")
                 preserved.append(name)
                 continue
@@ -173,7 +231,7 @@ def _write_json_host_config(client: str) -> tuple[Path, list[str], list[str]]:
                 print(f"{name}: configuração existente preservada.")
                 preserved.append(name)
                 continue
-        servers[name] = server_config
+        servers[name] = desired
         added.append(name)
 
     if added:
@@ -188,21 +246,17 @@ def _cli_server_command(client: str, path: str, name: str,
                         server_config: dict[str, object]) -> list[str]:
     if server_config.get("type") == "http":
         url = str(server_config["url"])
-        if client == "codex":
-            return [path, "mcp", "add", name, "--url", url]
-        return [path, "mcp", "add", "--transport", "http", name, "--scope", "user", url]
+        return [path, "mcp", "add", "--transport", "http", "--scope", "user", name, url]
 
     command = str(server_config["command"])
     args = [str(item) for item in server_config.get("args", [])]
-    if client == "codex":
-        return [path, "mcp", "add", name, "--", command, *args]
     return [path, "mcp", "add", "--scope", "user", "--transport", "stdio",
             name, "--", command, *args]
 
 
 def _register_cli_server(client: str, path: str, name: str,
                          server_config: dict[str, object], already_listed: bool) -> bool:
-    executable = "codex" if client == "codex" else "claude"
+    executable = "claude"
     if already_listed:
         prompt = f"{name} já está registrado no {executable}. Remover e registrar novamente?"
         if not _yes(prompt, False):
@@ -223,48 +277,17 @@ def _register_cli_server(client: str, path: str, name: str,
         raise profiles.ProfileError(f"O cliente recusou o registro de {name} ({result.returncode}): {details}")
     if result.stdout.strip():
         print(result.stdout.strip())
-    if client == "codex" and name in {item[0] for item in NPM_MCP_SERVERS}:
-        try:
-            _set_codex_startup_timeout(name)
-        except profiles.ProfileError as exc:
-            print(f"Aviso: {exc}")
     return True
 
 
-def _set_codex_startup_timeout(name: str) -> None:
-    codex_home = Path(os.getenv("CODEX_HOME") or (Path.home() / ".codex"))
-    path = codex_home / "config.toml"
-    try:
-        original = path.read_text(encoding="utf-8")
-    except OSError as exc:
-        raise profiles.ProfileError(f"MCP {name} foi registrado, mas não consegui ajustar {path}: {exc}") from exc
-
-    lines = original.splitlines()
-    header = f"[mcp_servers.{name}]"
-    start = next((index for index, line in enumerate(lines) if line.strip() == header), None)
-    if start is None:
-        raise profiles.ProfileError(f"MCP {name} foi registrado, mas não localizei sua seção em {path}.")
-    end = next((index for index in range(start + 1, len(lines))
-                if lines[index].lstrip().startswith("[")), len(lines))
-    if any(re.match(r"^\s*startup_timeout_sec\s*=", line) for line in lines[start + 1:end]):
-        return
-
-    lines.insert(start + 1, "startup_timeout_sec = 300")
-    newline = "\r\n" if "\r\n" in original else "\n"
-    updated = newline.join(lines) + (newline if original.endswith(("\n", "\r")) else "")
-    temp = path.with_suffix(path.suffix + ".tmp")
-    try:
-        temp.write_text(updated, encoding="utf-8", newline="")
-        os.replace(temp, path)
-    except OSError as exc:
-        raise profiles.ProfileError(f"MCP {name} foi registrado, mas não consegui salvar o tempo limite: {exc}") from exc
-
-
 def _register_cli_host(client: str) -> None:
-    executable = "codex" if client == "codex" else "claude"
+    executable = "claude"
     path = shutil.which(executable)
     if not path:
-        raise profiles.ProfileError(f"Não encontrei o comando {executable}. Instale/inicie esse cliente e repita o cadastro.")
+        raise profiles.ProfileError(
+            "Não encontrei o comando claude (Claude Code CLI). Instale o Claude Code, abra um PowerShell novo "
+            "e repita o cadastro. Instruções: https://code.claude.com/docs/en/quickstart"
+        )
     registered: list[str] = []
     preserved: list[str] = []
     failures: list[str] = []
@@ -299,7 +322,15 @@ def register_host(client: str) -> None:
     if normalized not in {"cursor", "claude-desktop", "codex", "claude-code"}:
         raise profiles.ProfileError("Cliente inválido. Use codex, claude-code, claude-desktop ou cursor.")
     _require_node_runtime()
-    if normalized in {"cursor", "claude-desktop"}:
+    if normalized == "codex":
+        path, added, preserved = _write_codex_host_config()
+        if added:
+            print("Registrados em " + str(path) + ": " + ", ".join(added))
+        if preserved:
+            print("Mantidos como estavam: " + ", ".join(preserved))
+        if not added:
+            print("Nenhuma alteração necessária na configuração.")
+    elif normalized in {"cursor", "claude-desktop"}:
         path, added, preserved = _write_json_host_config(normalized)
         if added:
             print("Registrados em " + str(path) + ": " + ", ".join(added))
@@ -307,7 +338,7 @@ def register_host(client: str) -> None:
             print("Mantidos como estavam: " + ", ".join(preserved))
         if not added:
             print("Nenhuma alteração necessária na configuração.")
-    elif normalized in {"codex", "claude-code"}:
+    elif normalized == "claude-code":
         _register_cli_host(normalized)
     print("Os pacotes npm serão baixados pelo npx na primeira inicialização de cada servidor local.")
 

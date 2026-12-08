@@ -49,7 +49,7 @@ do {
     Write-Host ""
     Write-Host "Escolha o cliente para registrar o conjunto de servidores MCP:"
     Write-Host "1 - Codex"
-    Write-Host "2 - Claude Code"
+    Write-Host "2 - Claude Code (CLI)"
     Write-Host "3 - Claude Desktop"
     Write-Host "4 - Cursor"
     $selection = (Read-Host "Digite o número desejado (1-4)").Trim()
