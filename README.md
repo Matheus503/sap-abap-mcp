@@ -38,7 +38,7 @@ Cada instalação precisa de Python 3.11 ou superior, Node.js 24.11.1 ou superio
 ### Windows PowerShell
 
 ```powershell
-.\setup.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
 ### macOS/Linux

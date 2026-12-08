@@ -207,8 +207,8 @@
         <div class="code-wrap"><pre><code>cd $HOME
 git clone https://github.com/Matheus503/sap-abap-mcp.git "$HOME\sap-abap-mcp"
 cd "$HOME\sap-abap-mcp"
-.\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
-        <p>Escolha o cliente no menu. O setup registra os MCPs e oferece cadastrar um ambiente SAP.</p>
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p>Escolha o cliente no menu. O setup registra os MCPs e oferece cadastrar um ambiente SAP. O comando executa o setup sem alterar permanentemente a política do PowerShell.</p>
       </section>
 
       <section id="registro">
