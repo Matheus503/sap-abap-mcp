@@ -79,6 +79,8 @@ Depois, reinicie o cliente MCP e retome o `/init` para chamar `test_connection`.
 .venv/bin/python sap_adt_mcp_setup.py configure
 ```
 
+No Windows, o comando tenta ler os destinos do SAP Logon em `SAPUILandscape.xml` e lista as conexões encontradas. Para conexões diretas com porta SAP GUI `32NN`, sugere `https://host:443NN`; se o ICM usar uma porta customizada ou a conexão usar message server/Web Dispatcher, informe a URL ADT correta no prompt.
+
 Os perfis ficam no diretório de configuração pessoal do sistema operacional. O arquivo contém URL, mandante, usuário e política de escrita, nunca senhas. A senha é separada por alias e usuário no cofre local.
 
 ## Escrita em DEV

@@ -9,7 +9,9 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 import tomlkit
 
@@ -44,11 +46,149 @@ def _ask(prompt: str, default: str = "") -> str:
     return value or default
 
 
+def _saplogon_landscape_paths() -> list[Path]:
+    candidates: list[Path] = []
+    configured = os.getenv("SAPLOGON_LSXML_FILE", "").strip().strip('"')
+    if configured:
+        configured_path = Path(os.path.expandvars(configured)).expanduser()
+        if configured_path.is_dir():
+            candidates.extend((configured_path / "SAPUILandscape.xml",
+                               configured_path / "SAPUILandscapeGlobal.xml"))
+        else:
+            candidates.append(configured_path)
+            candidates.append(configured_path.parent / "SAPUILandscapeGlobal.xml")
+
+    if os.name == "nt":
+        roaming = Path(os.getenv("APPDATA") or Path.home() / "AppData" / "Roaming")
+        common = roaming / "SAP" / "Common"
+        candidates.extend((common / "SAPUILandscape.xml", common / "SAPUILandscapeGlobal.xml"))
+
+        cache = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+        cache = cache / "SAP" / "SAP GUI" / "Cache" / "Landscape"
+        if cache.is_dir():
+            candidates.extend(sorted(cache.rglob("*.xml"))[:100])
+
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\SAP\SAPLogon\Options") as key:
+                value, _ = winreg.QueryValueEx(key, "LandscapeFileOnServer")
+            configured_path = Path(os.path.expandvars(str(value).strip().strip('"'))).expanduser()
+            candidates.append(configured_path)
+        except (ImportError, OSError):
+            pass
+
+    paths: list[Path] = []
+    seen: set[str] = set()
+    for candidate in candidates:
+        try:
+            resolved = candidate.resolve()
+            key = str(resolved).casefold()
+            if resolved.is_file() and key not in seen:
+                paths.append(resolved)
+                seen.add(key)
+        except OSError:
+            continue
+    return paths
+
+
+def _saplogon_connections() -> list[dict[str, str]]:
+    connections: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str]] = set()
+    for path in _saplogon_landscape_paths():
+        try:
+            root = ET.parse(path).getroot()
+        except (OSError, ET.ParseError):
+            continue
+        for element in root.iter():
+            if element.tag.rsplit("}", 1)[-1].casefold() != "service":
+                continue
+            attrs = {key.casefold(): value.strip() for key, value in element.attrib.items()}
+            if attrs.get("type", "").upper() != "SAPGUI":
+                continue
+            item = {
+                "name": attrs.get("name", "").strip(),
+                "systemid": attrs.get("systemid", "").strip(),
+                "server": attrs.get("server", "").strip(),
+                "msid": attrs.get("msid", "").strip(),
+            }
+            key = tuple(item[field].casefold() for field in ("name", "systemid", "server", "msid"))
+            if key not in seen and (item["name"] or item["server"]):
+                connections.append(item)
+                seen.add(key)
+    return sorted(connections, key=lambda item: (item["name"].casefold(), item["systemid"].casefold()))
+
+
+def _choose_saplogon_connection() -> dict[str, str] | None:
+    connections = _saplogon_connections()
+    if not connections:
+        print("Não encontrei destinos SAP Logon locais; informe a URL ADT manualmente.")
+        return None
+
+    print("Destinos encontrados no SAP Logon:")
+    for index, item in enumerate(connections, start=1):
+        system_id = f" | SID {item['systemid']}" if item["systemid"] else ""
+        server = f" | {item['server']}" if item["server"] else " | message server"
+        print(f"{index} - {item['name'] or item['systemid']}{system_id}{server}")
+    print("0 - Informar a URL ADT manualmente")
+
+    while True:
+        selection = _ask("Selecione o destino SAP Logon").strip()
+        if selection == "0":
+            return None
+        if selection.isdigit() and 1 <= int(selection) <= len(connections):
+            return connections[int(selection) - 1]
+        print(f"Escolha um número entre 0 e {len(connections)}.")
+
+
+def _suggest_profile_alias(connection: dict[str, str] | None) -> str:
+    if not connection:
+        return ""
+    raw = connection.get("name") or connection.get("systemid") or "SAP"
+    ascii_name = unicodedata.normalize("NFKD", raw).encode("ascii", "ignore").decode("ascii")
+    alias = re.sub(r"[^A-Z0-9_-]+", "_", ascii_name.upper()).strip("_-")
+    alias = re.sub(r"_+", "_", alias)[:40]
+    if len(alias) < 2:
+        alias = (alias + "_SAP")[:40]
+
+    existing = {item["profile_id"] for item in profiles.available_profiles()}
+    base = alias
+    suffix_number = 2
+    while alias in existing:
+        suffix = f"_{suffix_number}"
+        alias = base[:40 - len(suffix)] + suffix
+        suffix_number += 1
+    return alias
+
+
+def _suggest_adt_url(connection: dict[str, str] | None) -> str:
+    if not connection or connection.get("msid"):
+        return ""
+    server = connection.get("server", "").strip()
+    match = re.fullmatch(r"(?P<host>\[[^\]]+\]|[^:/\\]+):(?P<port>\d{4,5})", server)
+    if not match:
+        return ""
+    port = int(match.group("port"))
+    if not 3200 <= port <= 3299:
+        return ""
+    host = match.group("host")
+    instance_number = port - 3200
+    # SAP defaults: dispatcher 32NN; ICM HTTPS convention 443NN. ICM ports can be customized.
+    return f"https://{host}:443{instance_number:02d}"
+
+
 def configure_environment() -> None:
     print("Cadastro local do ambiente SAP. Escrita ADT será habilitada e a validação TLS ficará desativada.")
     print("A senha ficará visível no terminal e pode ser colada.")
-    profile_id = _ask("Alias do ambiente (ex.: S4HANA_DEV; sem espaços)").upper()
-    url = _ask("URL base SAP (inclua https:// ou http://; sem /sap/...)")
+    connection = _choose_saplogon_connection()
+    suggested_alias = _suggest_profile_alias(connection)
+    alias_prompt = "Alias do ambiente (ex.: S4HANA_DEV; sem espaços)"
+    profile_id = _ask(alias_prompt, suggested_alias).upper()
+    suggested_url = _suggest_adt_url(connection)
+    if suggested_url:
+        print("URL sugerida pela conexão SAP Logon; se o ADT usa porta customizada ou Web Dispatcher, informe a URL correta.")
+        url = _ask("URL base ADT (Enter aceita a sugestão; sem /sap/...)", suggested_url)
+    else:
+        url = _ask("URL base SAP ADT (inclua https:// ou http://; sem /sap/...)")
     sap_client = _ask("Mandante SAP (3 dígitos)")
     sap_user = _ask("Usuário SAP")
     language = _ask("Idioma SAP", "PT").upper()
