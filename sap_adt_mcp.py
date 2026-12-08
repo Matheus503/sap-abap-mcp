@@ -21,7 +21,7 @@ Seguranca (by design):
     requisicao ao SAP ate ser reiniciado (no maximo 1 tentativa invalida por processo).
 
 Uso:
-  python sap_adt_mcp.py --set-password   # grava a senha no cofre do SO (pede via getpass)
+  python sap_adt_mcp.py --set-password   # grava a senha no cofre do SO (entrada visível, aceita colar)
   python sap_adt_mcp.py --test           # testa a conexao no terminal
   python sap_adt_mcp.py                  # sobe o MCP server (stdio) - modo usado pelos hosts MCP
 """
@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import argparse
 import contextvars
-import getpass
 import inspect
 import os
 import sys
@@ -397,8 +396,8 @@ def _safe(fn):
 
 def _set_password(environment: str | None = None) -> None:
     profile = profiles.resolve_profile(environment)
-    pwd = getpass.getpass(
-        f"Senha SAP para {profile['profile_id']} / {profile['username']} (não será exibida): "
+    pwd = input(
+        f"Senha SAP para {profile['profile_id']} / {profile['username']} (visível; pode colar): "
     )
     if not pwd:
         raise AdtError("Senha vazia; nenhuma credencial foi salva.")

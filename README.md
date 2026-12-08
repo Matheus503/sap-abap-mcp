@@ -59,7 +59,7 @@ No `/init`, o MCP lista os ambientes cadastrados. A pessoa escolhe um alias, com
 
 Se o ambiente ainda não estiver cadastrado, o `/init` coleta alias, URL base, mandante, usuário e idioma, e chama `save_environment`. Essa ferramenta grava somente metadados locais, sem senha. Em seguida, o assistente fornece o comando para armazenar a senha localmente.
 
-No terminal local, a pessoa executa o comando com o alias indicado. O prompt de senha não mostra os caracteres digitados; a credencial fica no gerenciador de credenciais do sistema operacional:
+No terminal local, a pessoa executa o comando com o alias indicado. A senha pode ser digitada ou colada e ficará visível no terminal durante a entrada; a credencial fica no gerenciador de credenciais do sistema operacional:
 
 ```powershell
 .\.venv\Scripts\python.exe .\sap_adt_mcp_setup.py set-password --environment DEV_EXEMPLO

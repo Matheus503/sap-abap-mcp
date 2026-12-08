@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import getpass
 import json
 import os
 import re
@@ -46,7 +45,7 @@ def _ask(prompt: str, default: str = "") -> str:
 
 
 def configure_environment() -> None:
-    print("Cadastro local do ambiente SAP. A senha será digitada sem aparecer na tela.")
+    print("Cadastro local do ambiente SAP. A senha ficará visível no terminal e pode ser colada.")
     profile_id = _ask("Alias do ambiente (ex.: S4HANA_DEV; sem espaços)").upper()
     url = _ask("URL base SAP (inclua https:// ou http://; sem /sap/...)")
     sap_client = _ask("Mandante SAP (3 dígitos)")
@@ -60,8 +59,8 @@ def configure_environment() -> None:
         language=language, ca_bundle=ca_bundle, verify_ssl=verify_ssl,
         allow_write=allow_write,
     )
-    first = getpass.getpass(f"Senha SAP para {profile['profile_id']} / {sap_user}: ")
-    second = getpass.getpass("Repita a senha SAP: ")
+    first = input(f"Senha SAP para {profile['profile_id']} / {sap_user} (visível; pode colar): ")
+    second = input("Repita a senha SAP (visível; pode colar): ")
     if not first or first != second:
         raise profiles.ProfileError("As senhas estão vazias ou não coincidem. O perfil foi salvo; execute set-password para cadastrar a senha.")
     profiles.set_password(profile, first)
@@ -72,8 +71,8 @@ def configure_environment() -> None:
 
 def set_password(profile_id: str) -> None:
     profile = profiles.resolve_profile(profile_id)
-    first = getpass.getpass(f"Senha SAP para {profile['profile_id']} / {profile['username']}: ")
-    second = getpass.getpass("Repita a senha SAP: ")
+    first = input(f"Senha SAP para {profile['profile_id']} / {profile['username']} (visível; pode colar): ")
+    second = input("Repita a senha SAP (visível; pode colar): ")
     if not first or first != second:
         raise profiles.ProfileError("As senhas estão vazias ou não coincidem. Nenhuma senha foi salva.")
     profiles.set_password(profile, first)
