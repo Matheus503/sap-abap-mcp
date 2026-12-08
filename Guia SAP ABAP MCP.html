@@ -212,15 +212,17 @@
         <p>Se estiver ausente ou abaixo da versão 24.11.1, instale:</p>
         <div class="code-wrap"><pre><code>winget install --id OpenJS.NodeJS.LTS -e --source winget</code></pre><button class="copy" type="button">Copiar</button></div>
         <p>Depois de instalar uma ou mais ferramentas, feche e reabra o PowerShell. Se o WinGet não estiver disponível, use os instaladores oficiais: <a href="https://git-scm.com/download/win" target="_blank" rel="noopener noreferrer">Git</a>, <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener noreferrer">Python</a> e <a href="https://nodejs.org/en/download/" target="_blank" rel="noopener noreferrer">Node.js</a>.</p>
-        <p><b>4. Baixe o projeto uma vez.</b> Não é necessária conta GitHub para clonar este repositório público.</p>
+        <p><b>4. Baixe o projeto.</b> Não é necessária conta GitHub para clonar este repositório público. Se a pasta já existir por uma tentativa anterior, pule o clone e use a atualização da etapa 6.</p>
         <div class="code-wrap"><pre><code>cd $HOME
 git clone https://github.com/Matheus503/sap-abap-mcp.git "$HOME\sap-abap-mcp"
-cd "$HOME\sap-abap-mcp"</code></pre><button class="copy" type="button">Copiar</button></div>
+cd "$HOME\sap-abap-mcp"
+git pull origin main</code></pre><button class="copy" type="button">Copiar</button></div>
         <p><b>5. Execute o setup:</b></p>
         <div class="code-wrap"><pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
         <p>Digite o número do cliente desejado (1 a 4) e pressione Enter. Codex, Claude Desktop e Cursor são configurados pelo arquivo local do cliente; Claude Code usa a CLI <code>claude</code>. Se a entrada ficar vazia ou inválida, o setup perguntará novamente. O comando não altera permanentemente a política do PowerShell.</p>
-        <p>Se o setup parar por falta de Python ou Node.js, instale a ferramenta indicada, feche e reabra o PowerShell. Não repita o clone; execute:</p>
+        <p><b>6. Se precisar repetir o setup</b>, instale primeiro a ferramenta indicada (se houve erro de instalação), feche e reabra o PowerShell, atualize os arquivos e execute novamente:</p>
         <div class="code-wrap"><pre><code>cd "$HOME\sap-abap-mcp"
+git pull origin main
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1</code></pre><button class="copy" type="button">Copiar</button></div>
       </section>
 
