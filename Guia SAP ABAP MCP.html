@@ -198,7 +198,12 @@
 
       <section id="instalacao">
         <h2>Instalação no Windows</h2>
-        <p>Abra o PowerShell e execute:</p>
+        <p>Confirme que o Git está instalado:</p>
+        <div class="code-wrap"><pre><code>git --version</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p>Se o comando não for reconhecido, instale o Git:</p>
+        <div class="code-wrap"><pre><code>winget install --id Git.Git -e --source winget</code></pre><button class="copy" type="button">Copiar</button></div>
+        <p>Feche e reabra o PowerShell depois da instalação. Se o WinGet não estiver disponível, use o <a href="https://git-scm.com/download/win" target="_blank" rel="noopener noreferrer">instalador oficial do Git for Windows</a>.</p>
+        <p>Com o Git disponível, execute:</p>
         <div class="code-wrap"><pre><code>cd $HOME
 git clone https://github.com/Matheus503/sap-abap-mcp.git "$HOME\sap-abap-mcp"
 cd "$HOME\sap-abap-mcp"
